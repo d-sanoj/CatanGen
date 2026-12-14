@@ -48,7 +48,7 @@ export class StatsView {
         h('div', { class: 'score__dial' }, gauge, h('div', { class: 'score__label' }, value, h('small', { text: '/100' }))),
         h('div', { class: 'score__text' },
           grade,
-          h('p', { class: 'score__note', text: 'Mixes resource odds, hot spots, number spread, terrain clumps and harbors.' }))),
+          h('p', { class: 'score__note', text: 'Mixes resource odds, hot spots, number spread, resource clumps and harbors.' }))),
       relaxed,
       covered,
       details,

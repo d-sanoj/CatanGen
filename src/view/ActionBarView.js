@@ -7,7 +7,7 @@ import { h } from '../utils/dom.js';
 const ACTIONS = Object.freeze([
   { action: 'generate', text: 'New board', key: 'G', variant: 'primary', title: 'Build a brand new board (G)' },
   { action: 'reshuffle-numbers', text: 'Numbers', key: 'N', title: 'Reshuffle only the number tokens (N)' },
-  { action: 'reshuffle-terrain', text: 'Terrain', key: 'T', title: 'Reshuffle only the terrain; numbers and desert stay (T)' },
+  { action: 'reshuffle-terrain', text: 'Resources', key: 'T', title: 'Reshuffle only the resources; numbers and desert stay (T)' },
 ]);
 
 export class ActionBarView extends Emitter {

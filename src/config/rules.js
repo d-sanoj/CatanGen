@@ -31,8 +31,8 @@ export const RULES = Object.freeze([
   },
   {
     id: 'noAdjacentSameTerrain',
-    label: 'No same terrain touching',
-    help: 'Two tiles of the same terrain never share an edge.',
+    label: 'No same resource touching',
+    help: 'Two tiles of the same resource never share an edge.',
   },
   {
     id: 'harborBalance',
