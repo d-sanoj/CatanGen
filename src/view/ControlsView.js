@@ -144,6 +144,6 @@ export class ControlsView extends Emitter {
     els.revealNext.disabled = hiddenCount === 0;
     els.revealAll.disabled = hiddenCount === 0;
     els.hideAll.disabled = hiddenCount === tokenCount;
-    if (document.activeElement !== els.seed) els.seed.value = seed ?? '';
+    if (this.#root.ownerDocument.activeElement !== els.seed) els.seed.value = seed ?? '';
   }
 }

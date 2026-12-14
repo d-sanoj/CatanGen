@@ -1,0 +1,9 @@
+{
+  "name": "catangen-tests",
+  "private": true,
+  "description": "Test-only tools. Kept out of the site's own package.json so Cloudflare Pages installs nothing when it deploys.",
+  "type": "module",
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}

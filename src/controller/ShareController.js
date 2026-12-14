@@ -37,8 +37,9 @@ export class ShareController {
   async copyLink() {
     const url = this.#window.location.href;
     try {
-      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-        await navigator.share({ title: 'CatanGen board', url });
+      const { navigator: nav } = this.#window;
+      if (nav?.share && this.#window.matchMedia?.('(pointer: coarse)').matches) {
+        await nav.share({ title: 'CatanGen board', url });
         return;
       }
       await copyText(url);

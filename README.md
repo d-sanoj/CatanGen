@@ -15,7 +15,7 @@ step, no server, no tracking.
   - no matching numbers side by side
   - no corner worth more than 12 pips
   - balanced resources (each resource gets a fair share of the dice)
-  - no same terrain side by side
+  - no same resource side by side
   - harbor balance (a 2:1 harbor never sits on its own resource)
   - desert in the center
 - **Two sizes:** 19 hexes for 3–4 players and 30 hexes for 5–6 players.
@@ -23,7 +23,7 @@ step, no server, no tracking.
   with its nine harbors painted on, so harbors never move. Fair harbors then
   keeps each 2:1 harbor's own resource off its two tiles. The 5–6 player board
   keeps a drawn sea and places its own harbors.
-- **Reshuffle one part:** numbers only or terrain only.
+- **Reshuffle one part:** numbers only or resources only.
 - **Hidden numbers:** tokens lie face down. Tap one to flip it with a
   coin-flip animation, flip the next one, or reveal them all. The fair-play
   rules still apply to hidden boards.
@@ -34,7 +34,7 @@ step, no server, no tracking.
   the exact board, settings included.
 - **Export:** save the board as a PNG or print it with a summary.
 - **Building costs card**, probability dots, red 6 and 8.
-- Painted tile art for all six terrains. Works on phones, with the
+- Painted tile art for all six tiles (five resources and the desert). Works on phones, with the
   keyboard and with screen readers.
 
 ### Keyboard shortcuts
@@ -43,14 +43,14 @@ step, no server, no tracking.
 | --- | --- |
 | G | New board |
 | N | Shuffle numbers |
-| T | Shuffle terrain |
+| T | Shuffle resources |
 | F | Flip the next hidden number |
 | R | Reveal all numbers |
 
 ## How the generator works
 
 Boards are built by a small constraint solver
-(`src/services/solver.service.js`). It places terrain first, then number
+(`src/services/solver.service.js`). It places resources first, then number
 tokens (highest-probability numbers first), then harbors (skipped when the
 frame has them painted on), backtracking when
 a rule breaks. Each phase has a work budget and the whole search restarts
@@ -68,8 +68,10 @@ tournament board.
 index.html              page shell
 _headers                Cloudflare Pages security and cache headers
 manifest.webmanifest
-assets/                 logo, favicon, frame/ (painted sea frame) and
-                        tiles/ (terrain art), each as WebP with a PNG fallback
+favicon.ico             browser tab icon (16, 32 and 48 px)
+assets/                 logo (the sheep in a hex), icons/ (tab, home-screen and
+                        app icons), frame/ (painted sea frame) and tiles/
+                        (resource tile art), each as WebP with a PNG fallback
 src/
   main.js               entry point
   config/               board specs, rules, modes, starter layouts, frames
@@ -83,7 +85,8 @@ src/
                         keep the URL in sync
   utils/                DOM helpers, event emitter, formatting
   styles/               CSS split by concern
-tests/                  node:test suites
+tests/                  node:test suites; support/ boots the real page in jsdom
+design/                 source art and the scripts that cut it out (not used by the site)
 ```
 
 The app follows MVC. Views only draw and emit what the user asked for.
@@ -111,6 +114,29 @@ npm test
 
 Needs Node 20 or newer. The tests check the hex grid, run the generator
 over many seeds in every mode and size, check share links and scoring.
+
+The page tests load the real `index.html` and click through it in jsdom:
+every mode and rule switch, both board sizes, both reshuffles, hidden
+numbers, the balance panel, seeds and share links, PNG export, print, the
+costs card, saved settings, shortcuts, number tokens, and that nothing loads
+from outside the site. They need jsdom, which lives in `tests/package.json`
+so the site itself has no dependencies:
+
+```bash
+npm run test:setup   # once
+npm test
+```
+
+Without it, the page tests are skipped and the rest still run. jsdom has no
+layout engine, so how the page looks and the flip animation still need a
+look in a real browser.
+
+## Look and feel
+
+The site is sheep themed: honey, cream wool and a brown outline, taken from
+the logo. The colours, rounded font stack and shapes are design tokens in
+`src/styles/tokens.css`. A panel heading can show its own small picture by
+setting `--panel-icon`, and buttons take an optional `.btn__icon`.
 
 ## Deploy to Cloudflare Pages
 

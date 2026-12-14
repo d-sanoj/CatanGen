@@ -2,10 +2,14 @@
  * Turns an SVG element into a downloadable PNG, entirely in the browser.
  */
 
+/** Some browsers never answer for a large SVG image, so give up after a while and say so. */
+const LOAD_TIMEOUT_MS = 15000;
+
 const loadImage = (url) => new Promise((resolve, reject) => {
   const image = new Image();
-  image.onload = () => resolve(image);
-  image.onerror = () => reject(new Error('Could not render the board image'));
+  const timer = setTimeout(() => reject(new Error('Rendering the board image took too long')), LOAD_TIMEOUT_MS);
+  image.onload = () => { clearTimeout(timer); resolve(image); };
+  image.onerror = () => { clearTimeout(timer); reject(new Error('Could not render the board image')); };
   image.src = url;
 });
 
@@ -19,7 +23,7 @@ const blobToDataUrl = (blob) => new Promise((resolve, reject) => {
 });
 
 /** An SVG drawn as an image can't load files, so painted art is embedded first. */
-async function inlineImages(svg) {
+export async function inlineImages(svg) {
   await Promise.all([...svg.querySelectorAll('image')].map(async (image) => {
     const href = image.getAttribute('href');
     if (!href || href.startsWith('data:')) return;

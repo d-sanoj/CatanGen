@@ -181,4 +181,9 @@ export class AppController {
   get views() {
     return this.#views;
   }
+
+  /** Current app state, read-only; handy for checks and debugging. */
+  get state() {
+    return this.#store.getState();
+  }
 }
