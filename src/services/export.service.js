@@ -9,6 +9,36 @@ const loadImage = (url) => new Promise((resolve, reject) => {
   image.src = url;
 });
 
+const dataUrls = new Map();
+
+const blobToDataUrl = (blob) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = () => reject(new Error('Could not read the board art'));
+  reader.readAsDataURL(blob);
+});
+
+/** An SVG drawn as an image can't load files, so painted art is embedded first. */
+async function inlineImages(svg) {
+  await Promise.all([...svg.querySelectorAll('image')].map(async (image) => {
+    const href = image.getAttribute('href');
+    if (!href || href.startsWith('data:')) return;
+    const url = new URL(href, document.baseURI).href;
+    if (!dataUrls.has(url)) {
+      dataUrls.set(url, fetch(url).then((response) => {
+        if (!response.ok) throw new Error('Could not load the board art');
+        return response.blob();
+      }).then(blobToDataUrl));
+    }
+    try {
+      image.setAttribute('href', await dataUrls.get(url));
+    } catch (error) {
+      dataUrls.delete(url);
+      throw error;
+    }
+  }));
+}
+
 export async function svgToPngBlob(svg, { scale = 2, background = null } = {}) {
   const { width, height } = svg.viewBox.baseVal;
   const pixelWidth = Math.round(width * scale);
@@ -17,6 +47,7 @@ export async function svgToPngBlob(svg, { scale = 2, background = null } = {}) {
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   clone.setAttribute('width', String(pixelWidth));
   clone.setAttribute('height', String(pixelHeight));
+  await inlineImages(clone);
 
   const markup = new XMLSerializer().serializeToString(clone);
   const url = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml;charset=utf-8' }));
