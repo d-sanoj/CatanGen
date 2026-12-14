@@ -60,3 +60,7 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
+
+/* Scrolling still works everywhere; the bars just aren't drawn. */
+html, .sidebar, .costs { scrollbar-width: none; }
+html::-webkit-scrollbar, .sidebar::-webkit-scrollbar, .costs::-webkit-scrollbar { display: none; }

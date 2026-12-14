@@ -88,7 +88,7 @@ export class ControlsView extends Emitter {
           toggle({ name: 'showPips', label: 'Show probability dots', help: 'More dots means the number is rolled more often.' })),
         h('div', { class: 'btn-row' },
           button('reveal-next', 'Flip one', { title: 'Flip a random hidden token' }),
-          button('reveal-all', 'Flip all', { title: 'Flip every token (R)' }),
+          button('reveal-all', 'Flip all', { title: 'Flip every token' }),
           button('hide-all', 'Hide all'))),
       fold({ id: 'share-title', title: 'Seed and sharing' },
         h('p', { class: 'panel__lead', text: 'The same seed and rules always build the same board.' }),

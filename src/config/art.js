@@ -51,6 +51,15 @@ export const SCORE_MASCOT = Object.freeze({
   poor: 'mascot-thinking',
 });
 
+/** The sheep dealer seen from above: body with the pile-holding arm, the head that
+ *  covers the dealing arm's shoulder, and the long dealing arm open or pinching. */
+export const DEALER_ART = Object.freeze({
+  body: 'dealer-body',
+  head: 'dealer-head',
+  armOpen: 'dealer-arm-open',
+  armPinch: 'dealer-arm-pinch',
+});
+
 /** Every picture the app code can ask for, so tests can check they all exist. */
 export const ALL_ART = Object.freeze([...new Set([
   ...Object.values(ACTION_ART),
@@ -58,4 +67,5 @@ export const ALL_ART = Object.freeze([...new Set([
   ...Object.values(RESOURCE_ART),
   ...Object.values(BUILDING_ART),
   ...Object.values(SCORE_MASCOT),
+  ...Object.values(DEALER_ART),
 ])]);

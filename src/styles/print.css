@@ -2,7 +2,7 @@
 @media print {
   @page { margin: 12mm; }
   body { background: #fff; color: #000; }
-  .topbar__hint, .sidebar, .action-bar, .toasts, .skip-link { display: none !important; }
+  .sidebar, .action-bar, .toasts, .skip-link { display: none !important; }
   .topbar { padding: 0 0 8px; color: #000; }
   .brand__name { text-shadow: none; }
   .brand__logo { width: 44px; height: 44px; filter: none; animation: none; }
@@ -10,7 +10,7 @@
   .topbar__tools, .costs { display: none !important; }
   html, body { height: auto !important; overflow: visible !important; }
   .board-area, .board-frame { width: auto !important; display: block; }
-  .sky, .mascot, .footer__sheep, .topbar__help { display: none !important; }
+  .sky, .mascot, .footer__sheep { display: none !important; }
   body { background: #fff !important; }
   .footer { background: none; padding-bottom: 0; }
   .layout { display: block; padding: 0; }

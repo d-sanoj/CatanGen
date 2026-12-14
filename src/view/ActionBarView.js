@@ -7,9 +7,9 @@ import { h } from '../utils/dom.js';
 import { artImage } from './components/artImage.js';
 
 const ACTIONS = Object.freeze([
-  { action: 'generate', text: 'New board', key: 'G', variant: 'primary', title: 'Build a brand new board (G)' },
-  { action: 'reshuffle-numbers', text: 'Numbers', key: 'N', title: 'Reshuffle only the number tokens (N)' },
-  { action: 'reshuffle-terrain', text: 'Resources', key: 'T', title: 'Reshuffle only the resources; numbers and desert stay (T)' },
+  { action: 'generate', text: 'New board', key: 'G', variant: 'primary', title: 'Build a brand new board' },
+  { action: 'reshuffle-numbers', text: 'Numbers', key: 'N', title: 'Reshuffle only the number tokens' },
+  { action: 'reshuffle-terrain', text: 'Resources', key: 'T', title: 'Reshuffle only the resources; numbers and desert stay' },
 ]);
 
 export class ActionBarView extends Emitter {

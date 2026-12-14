@@ -16,7 +16,6 @@ body {
 @keyframes cloud-drift { to { transform: translateX(60px); } }
 body { position: relative; isolation: isolate; }
 
-.topbar__help { width: 22px; height: 22px; vertical-align: middle; margin-right: 2px; }
 
 /* A sheep reading the map, peeking over the board's top corner. */
 .board-frame { position: relative; }
@@ -65,17 +64,19 @@ body { position: relative; isolation: isolate; }
 /* Picture icons in the stats and on the costs pop-up. */
 .icon { object-fit: contain; }
 
-/* A meadow along the bottom of the page, with a waving sheep. */
+/* A meadow along the bottom of the page, with a waving sheep. It runs edge to edge:
+   "round" fits a whole number of meadow pictures across, so no sheep is cut in half. */
 .footer {
+  --meadow: clamp(76px, 11vw, 130px);
   position: relative;
-  padding-bottom: clamp(70px, 9vw, 120px);
-  background: url("../../assets/art/footer-meadow.webp") center bottom / auto clamp(70px, 9vw, 120px) repeat-x;
+  padding-bottom: var(--meadow);
+  background: url("../../assets/art/footer-meadow.webp") left bottom / auto var(--meadow) round no-repeat;
 }
 .footer__sheep { display: block; width: 84px; height: auto; margin: 0 auto 6px; }
 
 /* Fit-to-window desktop: a slim meadow strip and a smaller map sheep. */
 @media screen and (min-width: 901px) and (min-height: 600px) {
-  .footer { padding-bottom: 30px; background-size: auto 40px; }
+  .footer { --meadow: clamp(54px, 8.5vh, 96px); padding-bottom: 0; height: var(--meadow); }
   .footer__sheep { display: none; }
   .mascot--board { width: 92px; top: -42px; right: -18px; }
   .sky { height: 120px; }

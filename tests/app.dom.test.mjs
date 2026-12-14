@@ -374,8 +374,9 @@ pageTest('Print opens the print dialog and fills the print summary', async () =>
   } finally { page.close(); }
 });
 
-pageTest('new board and both reshuffles play the deal-the-deck animation', async () => {
+pageTest('new board and both reshuffles play the sheep dealer animation', async () => {
   const page = await openPage();
+  const realTimeout = globalThis.setTimeout;
   try {
     const { win } = page;
     let calls = [];
@@ -386,52 +387,109 @@ pageTest('new board and both reshuffles play the deal-the-deck animation', async
       calls.push({ el: this, keyframes, options });
       return { cancel() {} };
     };
-    const tilesIn = () => calls.filter((c) => c.el.matches('.tiles .tile') && c.keyframes[0].opacity === 0);
-    const tokensIn = () => calls.filter((c) => c.el.matches('.tokens .token'));
-    const hoofMoves = () => calls.filter((c) => c.el.matches('.deal-hand'));
+    const onBoard = (selector) => calls.filter((c) => c.el.matches(selector) && !c.el.closest('.deal-dealer, .deal-ghost'));
+    const dealer = () => page.$('.board-svg .deal-dealer');
 
     page.click('[data-action="generate"]');
-    assert.equal(tilesIn().length, 19, 'every new tile deals out of the pile');
-    assert.equal(calls.filter((c) => c.el.closest('.deal-ghost')).length, 19 + 18 + 1, 'old tiles gather, old numbers and robber shrink');
-    assert.equal(tokensIn().length, 18, 'numbers pop in after the deal');
-    const last = calls.find((c) => c.el.matches('.tiles .tile')).keyframes.at(-1).transform;
-    assert.match(last, /scale\(1\)$/, 'tiles land at full size');
-    assert.ok(page.$('.board-svg .deal-ghost'), 'the pile of old tiles shows first');
+    assert.ok(dealer(), 'the sheep dealer comes in');
+    for (const part of ['body-layer', 'head-layer', 'arm']) {
+      assert.ok(calls.some((c) => c.el.matches(`.deal-dealer__${part}`)), `the dealer's ${part} moves`);
+    }
+    assert.equal(page.$$('.board-svg .deal-ghost .tile').length, 19, 'the old tiles gather into the pile');
+    assert.equal(onBoard('.tiles .tile').length, 19, 'every new tile is dealt');
+    assert.equal(onBoard('.tokens .token').length, 18, 'every number is pushed off and placed');
+    assert.equal(onBoard('.robbers > *').length, 1, 'the robber is moved too');
+    const robber = onBoard('.robbers > *')[0].keyframes.at(-1).transform;
+    assert.match(robber, /rotate\(0deg\)/, 'the robber ends upright');
+    const tile = onBoard('.tiles .tile')[0].keyframes;
+    assert.equal(tile.at(-1).opacity, 1, 'tiles end on the board');
     assert.ok(page.$('.board-svg').classList.contains('is-dealing'));
-    assert.equal(page.$$('.board-svg .deal-hands .deal-hand').length, 2, 'two sheep hooves deal the tiles');
-    assert.equal(hoofMoves().length, 2);
-    assert.ok(hoofMoves().find((c) => c.el.matches('.deal-hand--tap')).keyframes.length > 19 * 2 + 18 * 2, 'the hoof flicks every tile and taps every number');
     await page.wait(600);
-    assert.ok(page.$('.board-svg .deal-hands'), 'the hooves are still dealing after 0.6 s');
+    assert.ok(dealer(), 'the dealer is still dealing after 0.6 s');
     assert.ok(page.$('.board-svg').classList.contains('is-dealing'), 'nothing restarts or cuts the deal short');
-    await page.wait(2600);
-    assert.equal(page.$('.board-svg .deal-ghost'), null, 'the old pile is cleared after the deal');
-    assert.equal(page.$('.board-svg .deal-hands'), null, 'the hooves leave after the deal');
-    assert.ok(!page.$('.board-svg').classList.contains('is-dealing'));
 
+    // A new click skips straight to the next board: one dealer, no leftovers.
     calls = [];
     const terrainsBefore = [...page.state.board.terrains];
     page.click('[data-action="reshuffle-numbers"]');
-    assert.equal(tilesIn().length, 0, 'tiles stay put when only numbers shuffle');
-    assert.equal(tokensIn().filter((c) => /scale\(0\)$/.test(c.keyframes[0].transform)).length, 18, 'a hoof places every number');
-    assert.equal(page.$$('.board-svg .deal-hands .deal-hand').length, 1, 'one hoof places the numbers');
+    assert.equal(page.$$('.deal-dealer').length, 1, 'the old deal is dropped');
+    assert.equal(onBoard('.tiles .tile').length, 0, 'tiles stay put when only numbers shuffle');
+    assert.equal(page.$$('.board-svg .deal-ghost .tile').length, 0);
+    assert.equal(onBoard('.tokens .token').length, 18, 'the dealer places every number');
     assert.deepEqual([...page.state.board.terrains], terrainsBefore);
 
+    // Speed time up so the show ends, then everything the dealer brought is gone.
+    globalThis.setTimeout = (fn, ms, ...args) => realTimeout(fn, ms > 1000 ? 5 : ms, ...args);
     calls = [];
     page.click('[data-action="reshuffle-terrain"]');
-    assert.equal(tilesIn().length, 19, 'tiles deal when resources shuffle');
+    const desert = page.$$('.board-svg .tiles .tile--desert');
+    assert.equal(onBoard('.tiles .tile').length, 19 - desert.length, 'resources deal, the desert stays');
+    assert.equal(onBoard('.robbers > *').length, 0, 'the robber stays on the desert');
+    await page.wait(50);
+    globalThis.setTimeout = realTimeout;
+    assert.equal(dealer(), null, 'the dealer leaves after the deal');
+    assert.equal(page.$('.board-svg .deal-ghost'), null, 'the old pile is cleared after the deal');
+    assert.ok(!page.$('.board-svg').classList.contains('is-dealing'));
 
     calls = [];
     page.set('input[name="showPips"]', false);
     page.set('input[name="players"][value="extended"]');
-    assert.equal(tilesIn().length, 0, 'other changes rebuild without the deal');
+    assert.equal(onBoard('.tiles .tile').length, 0, 'other changes rebuild without the deal');
 
     calls = [];
     win.matchMedia = (query) => ({ matches: query.includes('reduce'), addEventListener() {}, removeEventListener() {} });
     page.click('[data-action="generate"]');
     assert.deepEqual(calls.map((c) => c.el.tagName.toLowerCase()), ['svg'], 'reduced motion: one quick fade');
     assert.equal(page.$('.board-svg .deal-ghost'), null);
-    assert.equal(page.$('.board-svg .deal-hands'), null, 'reduced motion: no hooves');
+    assert.equal(dealer(), null, 'reduced motion: no dealer');
+    assert.deepEqual(page.errors, []);
+  } finally { globalThis.setTimeout = realTimeout; page.close(); }
+});
+
+pageTest('hidden numbers stay hidden while the dealer places them', async () => {
+  const page = await openPage();
+  try {
+    const { win } = page;
+    const calls = [];
+    win.Element.prototype.animate = function animate(keyframes, options) {
+      calls.push({ el: this, keyframes, options });
+      return { cancel() {} };
+    };
+    page.set('input[name="hideNumbers"]', true);
+    calls.length = 0;
+    page.click('[data-action="reshuffle-numbers"]');
+    const fronts = calls.filter((c) => c.el.matches('.token__front') && !c.el.closest('.deal-dealer'));
+    assert.equal(fronts.length, 18);
+    assert.ok(fronts.every((c) => c.keyframes.every((k) => /scaleX\(0\)/.test(k.transform))), 'no number ever shows face up');
+    assert.ok(page.$$('.board-svg .tokens .token').length === 18
+      && [...page.$$('.board-svg .tokens .token')].every((t) => t.classList.contains('is-hidden')));
+    assert.deepEqual(page.errors, []);
+  } finally { page.close(); }
+});
+
+pageTest('flipping numbers plays a tap or a sweep that turns each token as the hoof passes', async () => {
+  const page = await openPage();
+  try {
+    const { win } = page;
+    const calls = [];
+    win.Element.prototype.animate = function animate(keyframes, options) {
+      calls.push({ el: this, keyframes, options });
+      return { cancel() {} };
+    };
+    page.set('input[name="hideNumbers"]', true);
+    await page.wait(20);
+    calls.length = 0;
+    page.click('.board-svg .tokens .token');
+    assert.ok(page.$('.board-svg .deal-dealer'), 'one tap brings the dealer in');
+    const flipped = [...page.$$('.board-svg .tokens .token')].filter((t) => !t.classList.contains('is-hidden'));
+    assert.equal(flipped.length, 1);
+    assert.ok(parseFloat(flipped[0].style.getPropertyValue('--stagger')) > 0, 'the token turns when the hoof lands');
+
+    calls.length = 0;
+    page.click('[data-action="reveal-all"]');
+    const delays = [...page.$$('.board-svg .tokens .token')].map((t) => parseFloat(t.style.getPropertyValue('--stagger')) || 0);
+    assert.ok(new Set(delays).size > 5, 'the sweep turns tokens one after another');
+    assert.equal(page.$$('.board-svg .deal-dealer').length, 1);
     assert.deepEqual(page.errors, []);
   } finally { page.close(); }
 });
@@ -454,6 +512,29 @@ pageTest('the building costs pop-up opens from the top bar and closes', async ()
     assert.equal(dialog.hasAttribute('open'), false);
     assert.equal(opener.getAttribute('aria-expanded'), 'false');
     assert.equal(page.$('input[name="showCosts"]'), null, 'the old switch is gone');
+    assert.deepEqual(page.errors, []);
+  } finally { page.close(); }
+});
+
+pageTest('the About pop-up holds the disclaimer, and the shortcut hints are gone', async () => {
+  const page = await openPage();
+  try {
+    const dialog = page.$('#about');
+    const opener = page.$('#about-open');
+    assert.equal(dialog.tagName, 'DIALOG');
+    assert.match(opener.textContent, /About/);
+    assert.equal(dialog.hasAttribute('open'), false);
+    opener.click();
+    assert.equal(dialog.hasAttribute('open'), true);
+    assert.match(page.$('#about .about__text').textContent, /not affiliated/i);
+    page.click('#about .costs__close');
+    assert.equal(dialog.hasAttribute('open'), false);
+    assert.equal(page.$('.topbar__hint'), null, 'no shortcuts line in the top bar');
+    assert.ok([...page.$$('button[title]')].every((b) => !/\([A-Z]\)/.test(b.title)), 'no key letters in tooltips');
+    assert.ok(!/affiliated/i.test(page.$('.footer').textContent), 'the footer holds only the meadow');
+    const before = page.state.board;
+    page.key('g');
+    assert.notEqual(page.state.board, before, 'the keys still work');
     assert.deepEqual(page.errors, []);
   } finally { page.close(); }
 });
@@ -644,7 +725,7 @@ pageTest('a failing animation never blocks the board, and problems show on the p
     page.click('[data-action="generate"]');
     assert.notEqual(page.state.board, before, 'the new board still arrives');
     assert.equal(page.$('.board-svg .deal-ghost'), null, 'no half-built pile is left behind');
-    assert.equal(page.$('.board-svg .deal-hands'), null);
+    assert.equal(page.$('.board-svg .deal-dealer'), null);
     assert.match(page.$('.problems').textContent, /deal animation: TypeError: animate broke/);
     page.click('#costs-open');
     assert.ok(page.$('#costs').hasAttribute('open'), 'the costs pop-up still opens');

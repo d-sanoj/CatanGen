@@ -4,7 +4,7 @@
  */
 
 /** Which code is running. Shown in the footer, so you can tell a fresh load from an old copy. */
-export const BUILD = '2026-12-14 · deal + costs fix 2';
+export const BUILD = '2026-12-14 · dealer + layout';
 
 let box = null;
 

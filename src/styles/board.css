@@ -31,10 +31,10 @@
 
 .is-hide-mode .token.is-interactive .token__mark { animation: token-pulse 2.4s ease-in-out infinite; }
 
-/* Deal the deck: the pile and the sheep hooves are only for show. */
-.deal-ghost, .deal-hands { pointer-events: none; }
+/* Deal the deck: the sheep dealer, the pile and the pieces in its hooves are only for show. */
+.deal-ghost, .deal-dealer { pointer-events: none; }
 .is-dealing .token { pointer-events: none; }
-.deal-hand { filter: drop-shadow(0 3px 2px rgba(58, 34, 19, 0.25)); }
+.deal-carry > * { filter: drop-shadow(0 8px 5px rgba(28, 18, 8, 0.35)); }
 @keyframes token-pulse { 50% { opacity: 0.55; } }
 
 .hide-pips .token__pips { opacity: 0; }

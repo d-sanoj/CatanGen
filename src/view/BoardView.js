@@ -10,7 +10,7 @@ import { createHarbor } from './components/harbor.js';
 import { HEX_RADIUS, hexPoints, toBoard } from './components/geometry.js';
 import { tileDefsMarkup } from './components/tileArt.js';
 import { createToken } from './components/token.js';
-import { playDeal } from './components/dealAnimation.js';
+import { playDeal, playReveal } from './components/dealAnimation.js';
 import { reportProblem } from '../utils/problems.js';
 
 const STAGGER_MS = 65;
@@ -53,6 +53,8 @@ const frameShadow = () => s('filter', { id: 'cg-frame-shadow', x: '-4%', y: '-4%
 const prefersReducedMotion = (node) =>
   Boolean(node.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
+const sameSet = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
+
 const TEXT_STYLE = 'text { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; }';
 
 export class BoardView extends Emitter {
@@ -80,6 +82,8 @@ export class BoardView extends Emitter {
   render({ board, hidden, hideMode, showPips }) {
     if (!board) return;
     const rebuilt = board !== this.#board;
+    // Revealing or hiding numbers mid-show skips the show to the finished board first.
+    if (!rebuilt && this.#deal && !sameSet(hidden, this.#hidden)) this.#stopDeal();
     if (rebuilt) this.#build(board, hidden);
     this.#svg.classList.toggle('is-hide-mode', hideMode);
     this.#svg.classList.toggle('hide-pips', !showPips);
@@ -90,6 +94,19 @@ export class BoardView extends Emitter {
    * Runs `change` and, if it builds a new board, plays the deal animation for it.
    * @param {'board'|'numbers'|'terrain'} kind
    */
+  /** Ends any show at once, with every piece and flip where it finishes. */
+  #stopDeal() {
+    this.#deal?.cancel();
+    this.#deal = null;
+    if (!this.#svg) return;
+    clearTimeout(this.#staggerTimer);
+    this.#tokens.forEach((token) => token.style.setProperty('--stagger', '0ms'));
+    this.#svg.classList.add('no-anim');
+    this.#svg.getBoundingClientRect();
+    this.#svg.ownerDocument.defaultView?.getComputedStyle(this.#svg).opacity;
+    this.#svg.classList.remove('no-anim');
+  }
+
   dealing(kind, change) {
     this.#dealNext = kind;
     try {
@@ -103,7 +120,7 @@ export class BoardView extends Emitter {
   snapshot() {
     if (!this.#svg) return null;
     const clone = this.#svg.cloneNode(true);
-    clone.querySelectorAll('.deal-ghost').forEach((node) => node.remove());
+    clone.querySelectorAll('.deal-ghost, .deal-dealer').forEach((node) => node.remove());
     const hidePips = this.#svg.classList.contains('hide-pips');
     clone.querySelectorAll('[style], [tabindex], [role], [aria-label]').forEach((node) => {
       ['style', 'tabindex', 'role', 'aria-label'].forEach((attr) => node.removeAttribute(attr));
@@ -183,7 +200,7 @@ export class BoardView extends Emitter {
       try {
         this.#deal = playDeal(svg, oldSvg, this.#dealNext, { reducedMotion: prefersReducedMotion(this.#root) });
       } catch (error) {
-        svg.querySelectorAll('.deal-ghost, .deal-hands').forEach((node) => node.remove());
+        svg.querySelectorAll('.deal-ghost, .deal-dealer').forEach((node) => node.remove());
         svg.classList.remove('is-dealing');
         reportProblem(error, 'deal animation');
       }
@@ -251,14 +268,17 @@ export class BoardView extends Emitter {
 
   #syncTokens(board, hidden, hideMode, rebuilt) {
     const revealedNow = [...this.#hidden].filter((i) => !hidden.has(i));
-    const stagger = !rebuilt && revealedNow.length > 1;
-    const order = stagger ? new Map(board.grid.centerOrder.filter((i) => revealedNow.includes(i)).map((i, k) => [i, k])) : null;
+    // The sheep's hoof taps each number as it flips; without animation they flip in a quick ripple.
+    const reveal = !rebuilt && revealedNow.length ? this.#playReveal(revealedNow) : null;
+    const delays = reveal?.hits ?? (!rebuilt && revealedNow.length > 1
+      ? new Map(board.grid.centerOrder.filter((i) => revealedNow.includes(i)).map((i, k) => [i, k * STAGGER_MS]))
+      : null);
 
     this.#tokens.forEach((token, index) => {
       const isHidden = hidden.has(index);
       const number = board.numbers[index];
       const terrain = TERRAIN_INFO[board.terrains[index]].label;
-      token.style.setProperty('--stagger', order?.has(index) ? `${order.get(index) * STAGGER_MS}ms` : '0ms');
+      token.style.setProperty('--stagger', delays?.has(index) ? `${delays.get(index)}ms` : '0ms');
       token.classList.toggle('is-hidden', isHidden);
       const interactive = hideMode && isHidden;
       token.classList.toggle('is-interactive', interactive);
@@ -273,13 +293,26 @@ export class BoardView extends Emitter {
       }
     });
 
-    if (stagger) {
+    if (delays?.size) {
       clearTimeout(this.#staggerTimer);
       this.#staggerTimer = setTimeout(() => {
         this.#tokens.forEach((token) => token.style.setProperty('--stagger', '0ms'));
-      }, revealedNow.length * STAGGER_MS + FLIP_MS);
+      }, Math.max(...delays.values()) + FLIP_MS * 2);
     }
     this.#hidden = new Set(hidden);
+  }
+
+  #playReveal(indices) {
+    if (prefersReducedMotion(this.#root)) return null;
+    try {
+      this.#deal?.cancel();
+      this.#deal = playReveal(this.#svg, indices);
+      return this.#deal;
+    } catch (error) {
+      this.#svg.querySelectorAll('.deal-dealer').forEach((node) => node.remove());
+      reportProblem(error, 'flip animation');
+      return null;
+    }
   }
 
   #activate(event) {

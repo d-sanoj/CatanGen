@@ -205,4 +205,5 @@
   position: absolute; top: 6px; right: 8px; width: 28px; height: 28px;
   border: 0; background: none; font: 800 1.2rem/1 var(--font-ui); color: inherit; cursor: pointer;
 }
-.footer__build { margin: 2px 0 0; font-size: 0.68rem; opacity: 0.65; }
+.footer__build { position: absolute; right: 10px; bottom: 2px; margin: 0; font-size: 0.66rem; opacity: 0.6; color: var(--bark); }
+.about__text { margin: 0 0 4px; font-size: 0.92rem; line-height: 1.45; }

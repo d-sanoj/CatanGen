@@ -23,7 +23,6 @@
 }
 .brand__tagline { margin: 5px 0 0; font-size: 0.95rem; font-weight: 600; color: var(--ink-soft); }
 .topbar__tools { display: flex; align-items: center; gap: 14px; }
-.topbar__hint { margin: 0; font-size: 0.82rem; color: var(--ink-soft); text-align: right; }
 
 /* Space for a mascot picture beside the board; empty until art is added. */
 .mascot { display: none; }
@@ -73,10 +72,9 @@
 .print-summary { display: none; }
 
 .footer {
-  max-width: 1440px; margin: 0 auto; padding: 8px 24px 32px;
+  width: 100%; margin: 0; padding: 8px 0 0;
   color: var(--ink-soft); font-size: 0.8rem; text-align: center;
 }
-.footer p { margin: 0 auto; max-width: 760px; }
 
 /*
  * Desktop: the page fits the window and never scrolls. The board shrinks to the
@@ -115,7 +113,7 @@
     padding: 4px 8px 12px; margin: -4px -8px 0;
   }
   .sidebar::-webkit-scrollbar { display: none; }
-  .footer { padding: 2px 24px 6px; font-size: 0.7rem; width: 100%; }
+  .footer { padding: 0; font-size: 0.7rem; }
 }
 
 @media (max-width: 1080px) {
@@ -124,7 +122,6 @@
 
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; }
-  .topbar__hint { display: none; }
   .action-bar {
     position: sticky; bottom: 0; z-index: 5;
     margin: 0 -16px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));

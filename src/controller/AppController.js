@@ -16,6 +16,7 @@ import { ActionBarView } from '../view/ActionBarView.js';
 import { BoardView } from '../view/BoardView.js';
 import { ControlsView } from '../view/ControlsView.js';
 import { CostsCardView } from '../view/CostsCardView.js';
+import { aboutView } from '../view/PopUpView.js';
 import { PrintSummaryView } from '../view/PrintSummaryView.js';
 import { StatsView } from '../view/StatsView.js';
 import { ToastView } from '../view/ToastView.js';
@@ -68,6 +69,7 @@ export class AppController {
       controls: new ControlsView($('controls')),
       stats: new StatsView($('stats')),
       costs: new CostsCardView($('costs'), $('costs-open')),
+      about: aboutView($('about'), $('about-open')),
       print: new PrintSummaryView($('print-summary')),
       toast,
     };
