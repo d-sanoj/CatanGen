@@ -4,7 +4,7 @@
  */
 
 /** Which code is running. Shown in the footer, so you can tell a fresh load from an old copy. */
-export const BUILD = '2026-12-14 · dealer + layout';
+export const BUILD = '2026-12-14 · fill wide screens';
 
 let box = null;
 
@@ -43,15 +43,9 @@ export function reportProblem(error, where = '') {
   if (list.children.length < 5) list.append(item);
 }
 
-/** Catch anything that slips through, and stamp the footer with the build. */
+/** Catch anything that slips through, and note which build is running (on <html data-build>, not shown). */
 export function watchForProblems(win = globalThis.window) {
   win.addEventListener('error', (event) => reportProblem(event.error ?? event.message, 'page'));
   win.addEventListener('unhandledrejection', (event) => reportProblem(event.reason, 'page'));
-  const footer = win.document.querySelector('.footer');
-  if (footer && !footer.querySelector('.footer__build')) {
-    const stamp = win.document.createElement('p');
-    stamp.className = 'footer__build';
-    stamp.textContent = `Build ${BUILD}`;
-    footer.append(stamp);
-  }
+  win.document.documentElement.dataset.build = BUILD;
 }

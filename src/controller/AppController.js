@@ -101,6 +101,7 @@ export class AppController {
     controls.on('showPips', (value) => this.#settings.setShowPips(value));
     controls.on('seed', (text) => this.#share.useSeed(text));
     this.#oneSectionOpen();
+    this.#fadeSidebarEdge();
   }
 
   /** Keep one sidebar section open at a time, also in browsers that ignore <details name>. */
@@ -114,6 +115,27 @@ export class AppController {
         if (other !== opened) other.open = false;
       });
     }, true);
+  }
+
+  /** Fade the sidebar's bottom edge while more of it is below, so it reads as scrollable. */
+  #fadeSidebarEdge() {
+    const sidebar = this.#doc.querySelector('.sidebar');
+    if (!sidebar) return;
+    const win = this.#doc.defaultView;
+    const update = () => {
+      const more = sidebar.scrollHeight - sidebar.clientHeight - sidebar.scrollTop > 4;
+      sidebar.classList.toggle('has-more', more);
+    };
+    const soon = () => (win?.requestAnimationFrame ?? setTimeout)(update);
+    sidebar.addEventListener('scroll', update, { passive: true });
+    sidebar.addEventListener('toggle', soon, true);
+    win?.addEventListener('resize', soon);
+    if (win?.ResizeObserver) {
+      const observer = new win.ResizeObserver(soon);
+      observer.observe(sidebar);
+      [...sidebar.children].forEach((child) => observer.observe(child));
+    }
+    soon();
   }
 
   #runAction(action) {

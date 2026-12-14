@@ -82,22 +82,33 @@
  * (a panel taller than the space scrolls inside the sidebar, not the page).
  */
 @media screen and (min-width: 901px) and (min-height: 600px) {
+  /* Big screens get bigger text and panels, so the page fills them instead of
+     sitting small in the middle. 16px up to about 1920x1080, 20px at 2560x1300. */
+  html { font-size: clamp(16px, min(0.625vw + 4px, 1.55vh), 20px); }
   html, body { height: 100%; overflow: hidden; }
   body { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100dvh; }
-  .topbar { padding: 10px 24px 4px; width: 100%; }
+  .topbar { padding: 10px clamp(16px, 2vw, 48px) 4px; width: 100%; max-width: none; }
   .brand__logo { width: 52px; height: 52px; }
   .brand__name { font-size: 1.8rem; }
   .brand__tagline { margin-top: 3px; font-size: 0.88rem; }
   .layout {
-    width: 100%; min-height: 0; height: 100%;
+    width: 100%; max-width: none; min-height: 0; height: 100%;
+    grid-template-columns: minmax(0, 1fr) clamp(360px, 22vw, 560px);
     grid-template-rows: minmax(0, 1fr); align-items: stretch;
-    padding: 10px 24px 6px;
+    gap: clamp(16px, 1.6vw, 40px);
+    padding: 10px clamp(16px, 2vw, 48px) 6px;
   }
-  .stage { position: static; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
-  .board-area { flex: 1; min-height: 0; container-type: size; }
-  /* As wide as fits, but never taller than the space: board ratio plus 34px of frame. */
+  /* The board and the buttons under it sit together in the middle of the space. */
+  .stage {
+    --actions-h: calc(46px + 0.75rem);
+    position: static; display: flex; flex-direction: column; justify-content: center;
+    gap: 12px; min-height: 0; container-type: size;
+  }
+  .board-area { flex: none; min-height: 0; }
+  /* As wide as fits, but never taller than the space left over the buttons:
+     board ratio plus 34px of frame. */
   .board-frame {
-    width: min(100cqw, calc((100cqh - 34px) * var(--board-aspect, 1.15) + 34px));
+    width: min(100cqw, calc((100cqh - var(--actions-h) - 12px - 34px) * var(--board-aspect, 1.15) + 34px));
     padding: 14px;
   }
   .board { min-height: 0; }
@@ -113,6 +124,11 @@
     padding: 4px 8px 12px; margin: -4px -8px 0;
   }
   .sidebar::-webkit-scrollbar { display: none; }
+  /* When more panels are below the edge, the sidebar fades out there so it reads as scrollable. */
+  .sidebar.has-more {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
+  }
   .footer { padding: 0; font-size: 0.7rem; }
 }
 

@@ -539,6 +539,21 @@ pageTest('the About pop-up holds the disclaimer, and the shortcut hints are gone
   } finally { page.close(); }
 });
 
+pageTest('the sidebar fades at the bottom only while more of it is below', async () => {
+  const page = await openPage();
+  try {
+    const sidebar = page.$('.sidebar');
+    Object.defineProperty(sidebar, 'scrollHeight', { configurable: true, value: 900 });
+    Object.defineProperty(sidebar, 'clientHeight', { configurable: true, value: 500 });
+    sidebar.scrollTop = 0;
+    sidebar.dispatchEvent(new page.win.Event('scroll'));
+    assert.ok(sidebar.classList.contains('has-more'), 'fades while panels are below the edge');
+    Object.defineProperty(sidebar, 'scrollTop', { configurable: true, value: 400 });
+    sidebar.dispatchEvent(new page.win.Event('scroll'));
+    assert.ok(!sidebar.classList.contains('has-more'), 'no fade once scrolled to the end');
+  } finally { page.close(); }
+});
+
 pageTest('the sidebar folds into sections that open one at a time', async () => {
   const page = await openPage();
   try {
@@ -719,7 +734,8 @@ pageTest('a failing animation never blocks the board, and problems show on the p
     const { win } = page;
     const { watchForProblems, BUILD } = await import('../src/utils/problems.js');
     watchForProblems(win);
-    assert.equal(page.$('.footer__build').textContent, `Build ${BUILD}`, 'the footer says which code is running');
+    assert.equal(page.doc.documentElement.dataset.build, BUILD, 'the page notes which code is running');
+    assert.equal(page.$('.footer__build'), null, 'no build label on the page');
     win.Element.prototype.animate = () => { throw new TypeError('animate broke'); };
     const before = page.state.board;
     page.click('[data-action="generate"]');
