@@ -1,11 +1,11 @@
 /**
  * Seeds, share links, PNG export and printing.
  */
-import { BOARD_SPECS } from '../config/constants.js?v=202612142040';
-import { Actions } from '../model/appState.js?v=202612142040';
-import { isFixedLayout } from '../model/Settings.js?v=202612142040';
-import { copyText, downloadBlob, svgToPngBlob } from '../services/export.service.js?v=202612142040';
-import { normalizeSeed } from '../services/rng.service.js?v=202612142040';
+import { BOARD_SPECS } from '../config/constants.js?v=202612142130';
+import { Actions } from '../model/appState.js?v=202612142130';
+import { isFixedLayout } from '../model/Settings.js?v=202612142130';
+import { copyText, downloadBlob, svgToPngBlob } from '../services/export.service.js?v=202612142130';
+import { normalizeSeed } from '../services/rng.service.js?v=202612142130';
 
 export class ShareController {
   #store;

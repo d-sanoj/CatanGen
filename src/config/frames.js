@@ -17,12 +17,3 @@ export const BOARD_FRAMES = Object.freeze({
 /** Terrain art, cut as pointy-top hexes. */
 export const tileArtSrc = (terrain) => `assets/tiles/${terrain}`;
 
-/** Outline colour of each tile's painted rim, picked from the art. */
-export const TILE_RIM = Object.freeze({
-  forest: '#5f6337',
-  hills: '#9d472f',
-  pasture: '#7b823c',
-  fields: '#ac7736',
-  mountains: '#535151',
-  desert: '#ad7237',
-});

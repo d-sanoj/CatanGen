@@ -11,13 +11,13 @@
 import {
   BOARD_SPECS, DESERT, GENERIC_HARBOR, HOT_SPOT_CAP, RESOURCE_TERRAINS,
   expandCounts, isRareNumber, isRedNumber, pipsOf,
-} from '../config/constants.js?v=202612142040';
-import { RELAX_ORDER, RULE_IDS } from '../config/rules.js?v=202612142040';
-import { Board } from '../model/Board.js?v=202612142040';
-import { HexGrid } from '../model/HexGrid.js?v=202612142040';
-import { createRng } from './rng.service.js?v=202612142040';
-import { search } from './solver.service.js?v=202612142040';
-import { evaluateRules, resourceBounds } from './rules.service.js?v=202612142040';
+} from '../config/constants.js?v=202612142130';
+import { RELAX_ORDER, RULE_IDS } from '../config/rules.js?v=202612142130';
+import { Board } from '../model/Board.js?v=202612142130';
+import { HexGrid } from '../model/HexGrid.js?v=202612142130';
+import { createRng } from './rng.service.js?v=202612142130';
+import { search } from './solver.service.js?v=202612142130';
+import { evaluateRules, resourceBounds } from './rules.service.js?v=202612142130';
 
 const ATTEMPTS = 30;
 const BUDGET = Object.freeze({ terrains: 6000, numbers: 15000, harbors: 3000 });

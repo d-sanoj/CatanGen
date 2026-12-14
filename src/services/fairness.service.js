@@ -3,8 +3,8 @@
  * The score mixes five measures, each scaled 0..1 as a penalty:
  *   resource odds 35, hot spots 25, number clustering 20, terrain clumps 12, harbors 8.
  */
-import { DESERT, RESOURCE_TERRAINS, isRareNumber, isRedNumber, pipsOf } from '../config/constants.js?v=202612142040';
-import { evaluateRules, harborConflicts, pipsByTerrain, pipsByVertex, resourceBounds } from './rules.service.js?v=202612142040';
+import { DESERT, RESOURCE_TERRAINS, isRareNumber, isRedNumber, pipsOf } from '../config/constants.js?v=202612142130';
+import { evaluateRules, harborConflicts, pipsByTerrain, pipsByVertex, resourceBounds } from './rules.service.js?v=202612142130';
 
 const WEIGHTS = Object.freeze({ resources: 35, hotSpots: 25, numbers: 20, terrain: 12, harbors: 8 });
 const clamp01 = (value) => Math.min(1, Math.max(0, value));

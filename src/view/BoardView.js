@@ -2,24 +2,23 @@
  * Renders the board as one SVG and turns token taps into "reveal" intents.
  * Rebuilds only when the board changes; hide/reveal just toggles classes so flips animate.
  */
-import { DESERT, TERRAIN_INFO } from '../config/constants.js?v=202612142040';
-import { BOARD_FRAMES, TILE_RIM, tileArtSrc } from '../config/frames.js?v=202612142040';
-import { Emitter } from '../utils/Emitter.js?v=202612142040';
-import { fromMarkup, s } from '../utils/dom.js?v=202612142040';
-import { createHarbor } from './components/harbor.js?v=202612142040';
-import { HEX_RADIUS, hexPoints, toBoard } from './components/geometry.js?v=202612142040';
-import { tileDefsMarkup } from './components/tileArt.js?v=202612142040';
-import { createToken } from './components/token.js?v=202612142040';
-import { playDeal, playReveal } from './components/dealAnimation.js?v=202612142040';
-import { reportProblem } from '../utils/problems.js?v=202612142040';
+import { DESERT, TERRAIN_INFO } from '../config/constants.js?v=202612142130';
+import { BOARD_FRAMES, tileArtSrc } from '../config/frames.js?v=202612142130';
+import { Emitter } from '../utils/Emitter.js?v=202612142130';
+import { fromMarkup, s } from '../utils/dom.js?v=202612142130';
+import { createHarbor } from './components/harbor.js?v=202612142130';
+import { HEX_RADIUS, hexPoints, toBoard } from './components/geometry.js?v=202612142130';
+import { hexCorner } from '../model/HexGrid.js?v=202612142130';
+import { tileDefsMarkup } from './components/tileArt.js?v=202612142130';
+import { createToken } from './components/token.js?v=202612142130';
+import { playDeal, playReveal } from './components/dealAnimation.js?v=202612142130';
+import { reportProblem } from '../utils/problems.js?v=202612142130';
 
 const STAGGER_MS = 65;
 const FLIP_MS = 340;
 /** Embedded so exported images keep the same lettering. */
-/** Land tiles sit slightly inside their hex so a thin line of coast shows between them. */
-const TILE_SCALE = 0.97;
-/** Radius of the painted area inside a tile's rim. */
-const ART_RADIUS = 88;
+/** Each tile's art fills its whole hex, a hair over so neighbours meet with no seam. */
+const ART_RADIUS = HEX_RADIUS + 0.6;
 const SQRT3 = Math.sqrt(3);
 
 /** An <image> that loads WebP and falls back to PNG. */
@@ -44,6 +43,34 @@ function frameBox(frame) {
     width: +(frame.width * k).toFixed(2),
     height: +(frame.height * k).toFixed(2),
   };
+}
+
+/** Empty sea-blue space around the board, as a share of its longer side, the same on every side. */
+export const BOARD_MARGIN = 0.04;
+
+/** How far the drawn sea ring reaches past each sea cell's centre (see #seaLayer). */
+const SEA_REACH = HEX_RADIUS * 1.02 + 1;
+
+/**
+ * The board's view box: everything that is drawn (the painted frame with its harbors,
+ * or the drawn sea ring) plus an even margin, so nothing touches the panel's edges.
+ * @returns {[number, number, number, number]} x, y, width, height
+ */
+export function boardBox(board) {
+  const frame = BOARD_FRAMES[board.specId] ?? null;
+  let minX; let minY; let maxX; let maxY;
+  if (frame) {
+    const f = frameBox(frame);
+    [minX, minY, maxX, maxY] = [f.x, f.y, f.x + f.width, f.y + f.height];
+  } else {
+    const corners = board.grid.seaCells.flatMap((cell) => Array.from({ length: 6 },
+      (_, i) => hexCorner(toBoard(cell.x), toBoard(cell.y), i, SEA_REACH)));
+    const xs = corners.map((c) => c.x);
+    const ys = corners.map((c) => c.y);
+    [minX, minY, maxX, maxY] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  }
+  const pad = BOARD_MARGIN * Math.max(maxX - minX, maxY - minY);
+  return [minX - pad, minY - pad, maxX - minX + pad * 2, maxY - minY + pad * 2].map((v) => +v.toFixed(2));
 }
 
 /** Built with the DOM, not markup: the HTML parser lowercases newer SVG tags like feDropShadow. */
@@ -145,17 +172,7 @@ export class BoardView extends Emitter {
   #build(board, hidden) {
     const { grid } = board;
     const frame = BOARD_FRAMES[board.specId] ?? null;
-    let box;
-    if (frame) {
-      const pad = 14;
-      const f = frameBox(frame);
-      box = [f.x - pad, f.y - pad, f.width + pad * 2, f.height + pad * 2];
-    } else {
-      const { minX, minY, maxX, maxY } = grid.bounds;
-      const pad = 0.15;
-      box = [minX - pad, minY - pad, maxX - minX + pad * 2, maxY - minY + pad * 2].map(toBoard);
-    }
-    const [x, y, width, height] = box;
+    const [x, y, width, height] = boardBox(board);
     const viewBox = `${x} ${y} ${width} ${height}`;
     // Lets the page size the frame to the board's shape (see .board-frame in layout.css).
     (this.#root.closest('.board-frame') ?? this.#root).style.setProperty('--board-aspect', (width / height).toFixed(4));
@@ -257,8 +274,6 @@ export class BoardView extends Emitter {
 
   #landLayer(board) {
     const { grid } = board;
-    const rim = hexPoints(HEX_RADIUS * TILE_SCALE);
-    const artEdge = hexPoints(ART_RADIUS);
     const art = { x: -(SQRT3 / 2) * ART_RADIUS, y: -ART_RADIUS, width: SQRT3 * ART_RADIUS, height: 2 * ART_RADIUS };
     Object.keys(art).forEach((key) => { art[key] = +art[key].toFixed(2); });
     return s('g', { class: 'tiles' }, grid.cells.map((cell) => {
@@ -269,9 +284,7 @@ export class BoardView extends Emitter {
         transform: `translate(${toBoard(cell.x)} ${toBoard(cell.y)})`,
       },
       s('title', { text: terrain === DESERT ? 'Desert (robber starts here)' : `${info.label}: produces ${info.resource}` }),
-      s('polygon', { points: rim, fill: '#f4e5c4', stroke: TILE_RIM[terrain], 'stroke-width': 3, 'stroke-linejoin': 'round' }),
-      artImage(tileArtSrc(terrain), art),
-      s('polygon', { points: artEdge, fill: 'none', stroke: '#c9ad7a', 'stroke-width': 1.2, opacity: 0.7 }));
+      artImage(tileArtSrc(terrain), art));
     }));
   }
 

@@ -3,7 +3,7 @@
  * The terrain tiles themselves are painted images (assets/tiles).
  * Every id is prefixed "cg-" so it can't clash with the page.
  */
-import { RESOURCE_ICON_PATHS } from './resourceIcons.js?v=202612142040';
+import { RESOURCE_ICON_PATHS } from './resourceIcons.js?v=202612142130';
 
 const icons = Object.entries(RESOURCE_ICON_PATHS)
   .map(([terrain, paths]) => `<g id="cg-icon-${terrain}">${paths}</g>`)

@@ -1,7 +1,7 @@
 /**
  * Short, polite status messages ("Link copied").
  */
-import { h } from '../utils/dom.js?v=202612142040';
+import { h } from '../utils/dom.js?v=202612142130';
 
 export class ToastView {
   #root;

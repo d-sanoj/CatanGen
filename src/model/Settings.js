@@ -2,8 +2,8 @@
  * User settings: schema, defaults and the rules for changing them.
  * Pure functions only; the validateSettings middleware runs them on every change.
  */
-import { BOARD_SPECS, DEFAULT_SPEC_ID } from '../config/constants.js?v=202612142040';
-import { MODES, RULE_IDS, MODE_CHOICES } from '../config/rules.js?v=202612142040';
+import { BOARD_SPECS, DEFAULT_SPEC_ID } from '../config/constants.js?v=202612142130';
+import { MODES, RULE_IDS, MODE_CHOICES } from '../config/rules.js?v=202612142130';
 
 export const DEFAULT_SETTINGS = Object.freeze({
   specId: DEFAULT_SPEC_ID,
