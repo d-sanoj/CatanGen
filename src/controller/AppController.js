@@ -1,0 +1,186 @@
+/**
+ * Composition root: creates the store, views and controllers, wires intents to actions
+ * and renders views from state. Views never touch the store directly.
+ */
+import { appReducer, createInitialState } from '../model/appState.js';
+import { Board } from '../model/Board.js';
+import { createStore } from '../model/Store.js';
+import { isFixedLayout, sanitizeSettings } from '../model/Settings.js';
+import { persistState } from '../middleware/persistState.js';
+import { syncUrl } from '../middleware/syncUrl.js';
+import { validateSettings } from '../middleware/validateSettings.js';
+import { analyzeBoard } from '../services/fairness.service.js';
+import { parseShareHash } from '../services/share.service.js';
+import { createStorage } from '../services/storage.service.js';
+import { ActionBarView } from '../view/ActionBarView.js';
+import { BoardView } from '../view/BoardView.js';
+import { ControlsView } from '../view/ControlsView.js';
+import { CostsCardView } from '../view/CostsCardView.js';
+import { PrintSummaryView } from '../view/PrintSummaryView.js';
+import { StatsView } from '../view/StatsView.js';
+import { ToastView } from '../view/ToastView.js';
+import { BoardController } from './BoardController.js';
+import { SettingsController } from './SettingsController.js';
+import { ShareController } from './ShareController.js';
+
+const SHORTCUTS = Object.freeze({
+  g: 'generate',
+  n: 'reshuffle-numbers',
+  t: 'reshuffle-terrain',
+  h: 'shuffle-harbors',
+  r: 'reveal-all',
+  f: 'reveal-next',
+});
+
+export class AppController {
+  #doc;
+  #win;
+  #store;
+  #storage;
+  #views;
+  #board;
+  #settings;
+  #share;
+  #analyses = new WeakMap();
+  #hiddenCache = { source: null, set: new Set() };
+
+  constructor({ doc = document, win = window } = {}) {
+    this.#doc = doc;
+    this.#win = win;
+  }
+
+  init() {
+    const $ = (id) => this.#doc.getElementById(id);
+    this.#storage = createStorage(this.#win.localStorage);
+    const saved = this.#storage.load();
+
+    this.#store = createStore(
+      appReducer,
+      createInitialState(sanitizeSettings(saved?.settings)),
+      [validateSettings, persistState(this.#storage), syncUrl(this.#win)],
+    );
+
+    const toast = new ToastView($('toasts'));
+    const notify = (message, options) => toast.show(message, options);
+    this.#views = {
+      board: new BoardView($('board')),
+      actions: new ActionBarView($('actions')),
+      controls: new ControlsView($('controls')),
+      stats: new StatsView($('stats')),
+      costs: new CostsCardView($('costs')),
+      print: new PrintSummaryView($('print-summary')),
+      toast,
+    };
+
+    this.#board = new BoardController(this.#store, { notify });
+    this.#settings = new SettingsController(this.#store, this.#board);
+    this.#share = new ShareController(this.#store, {
+      boardController: this.#board, boardView: this.#views.board, notify, win: this.#win,
+    });
+
+    this.#bindViews();
+    this.#bindKeyboard();
+    this.#store.subscribe((state) => this.#render(state));
+    this.#win.addEventListener('hashchange', () => this.#loadFromHash({ announce: true }));
+
+    if (!this.#loadFromHash({ announce: false }) && !this.#loadSaved(saved)) this.#board.generate();
+    this.#render(this.#store.getState());
+  }
+
+  #bindViews() {
+    const { board, actions, controls } = this.#views;
+    board.on('reveal', (index) => this.#board.revealToken(index));
+    actions.on('action', (action) => this.#runAction(action));
+    controls.on('action', (action) => this.#runAction(action));
+    controls.on('players', (specId) => this.#settings.setPlayers(specId));
+    controls.on('mode', (mode) => this.#settings.setMode(mode));
+    controls.on('rule', ({ id, value }) => this.#settings.setRule(id, value));
+    controls.on('hideNumbers', (value) => this.#settings.setHideNumbers(value));
+    controls.on('showPips', (value) => this.#settings.setShowPips(value));
+    controls.on('showCosts', (value) => this.#settings.setShowCosts(value));
+    controls.on('seed', (text) => this.#share.useSeed(text));
+  }
+
+  #runAction(action) {
+    const handlers = {
+      generate: () => this.#board.generate(),
+      'reshuffle-numbers': () => this.#board.reshuffle('numbers'),
+      'reshuffle-terrain': () => this.#board.reshuffle('terrain'),
+      'shuffle-harbors': () => this.#board.reshuffle('harbors'),
+      'reveal-next': () => this.#board.revealNext(),
+      'reveal-all': () => this.#board.revealAll(),
+      'hide-all': () => this.#settings.setHideNumbers(true),
+      share: () => this.#share.copyLink(),
+      export: () => this.#share.exportPng(),
+      print: () => this.#share.print(),
+    };
+    handlers[action]?.();
+  }
+
+  #bindKeyboard() {
+    this.#doc.addEventListener('keydown', (event) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      const action = SHORTCUTS[event.key.toLowerCase()];
+      if (!action) return;
+      event.preventDefault();
+      this.#runAction(action);
+    });
+  }
+
+  /** Returns true when the hash held a board (valid or not) and was handled. */
+  #loadFromHash({ announce }) {
+    const shared = parseShareHash(this.#win.location.hash);
+    if (!shared) return false;
+    if (shared.invalid) {
+      this.#views.toast.show('That board link couldn\'t be read, so here is a fresh board.', { tone: 'warn' });
+      this.#board.generate();
+      return true;
+    }
+    this.#settings.restore(shared.settings);
+    const hidden = shared.settings.hideNumbers ? shared.board.tokenIndices() : [];
+    this.#board.load({ board: shared.board, seed: shared.seed, hidden });
+    if (announce) this.#views.toast.show('Loaded the shared board.');
+    return true;
+  }
+
+  #loadSaved(saved) {
+    const board = saved?.board ? Board.fromJSON(saved.board) : null;
+    if (!board || board.specId !== this.#store.getState().settings.specId) return false;
+    const tokens = new Set(board.tokenIndices());
+    const hidden = Array.isArray(saved.hidden) ? saved.hidden.filter((i) => tokens.has(i)) : [];
+    this.#board.load({ board, seed: typeof saved.seed === 'string' ? saved.seed : null, hidden });
+    return true;
+  }
+
+  #analysisFor(board) {
+    if (!board) return null;
+    if (!this.#analyses.has(board)) this.#analyses.set(board, analyzeBoard(board));
+    return this.#analyses.get(board);
+  }
+
+  #hiddenSet(hidden) {
+    if (this.#hiddenCache.source !== hidden) this.#hiddenCache = { source: hidden, set: new Set(hidden) };
+    return this.#hiddenCache.set;
+  }
+
+  #render(state) {
+    const { board, settings, hidden, seed, relaxed } = state;
+    if (!board) return;
+    const analysis = this.#analysisFor(board);
+    const fixedLayout = isFixedLayout(settings);
+    const { views } = this;
+    views.board.render({
+      board, hidden: this.#hiddenSet(hidden), hideMode: settings.hideNumbers, showPips: settings.showPips,
+    });
+    views.actions.render({ fixedLayout });
+    views.controls.render({ settings, seed, hiddenCount: hidden.length, tokenCount: board.tokenIndices().length });
+    views.stats.render({ analysis, numbersHidden: hidden.length > 0, relaxed, settings, fixedLayout });
+    views.costs.render({ visible: settings.showCosts });
+    views.print.render({ settings, seed, analysis });
+  }
+
+  get views() {
+    return this.#views;
+  }
+}
