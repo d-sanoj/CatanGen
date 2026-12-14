@@ -3,7 +3,7 @@
 .score__dial { position: relative; width: 88px; height: 88px; flex: none; }
 .gauge { width: 100%; height: 100%; transform: rotate(-90deg); }
 .gauge circle { fill: none; stroke-width: 9; }
-.gauge__track { stroke: rgb(110 66 32 / 0.18); }
+.gauge__track { stroke: var(--wool-3); }
 .gauge__value {
   stroke: var(--green); stroke-linecap: round;
   transition: stroke-dashoffset 600ms var(--ease), stroke 300ms;
@@ -28,7 +28,7 @@
 .production__value { text-align: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .bar {
   position: relative; height: 12px; border-radius: 6px;
-  background: rgb(110 66 32 / 0.15); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
+  background: var(--wool-3); box-shadow: inset 0 0 0 1.5px rgb(90 50 28 / 0.35);
 }
 .bar__fill {
   position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 6px;
@@ -43,7 +43,7 @@
 .spots { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .spot {
   display: flex; align-items: center; gap: 10px; padding: 6px 8px;
-  border-radius: var(--radius-small); background: rgb(255 255 255 / 0.4);
+  border-radius: var(--radius-small); background: #fff; border: 1.5px solid var(--wool-3);
 }
 .spot__pips { font-weight: 700; min-width: 58px; font-variant-numeric: tabular-nums; }
 .spot__tiles { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -60,18 +60,18 @@
 .costs-card {
   padding: 14px 18px;
   border-radius: var(--radius);
-  background: linear-gradient(180deg, var(--parchment), var(--parchment-2));
-  border: 2px solid var(--wood-700);
-  box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.25), var(--shadow-small);
+  background: linear-gradient(180deg, var(--wool), var(--wool-2));
+  border: var(--outline);
+  box-shadow: var(--shadow-small);
 }
-.costs-card__title { font-size: 1.1rem; color: var(--wood-900); margin-bottom: 8px; }
+.costs-card__title { font-size: 1.1rem; color: var(--bark); margin-bottom: 8px; }
 .costs-card__list {
   list-style: none; margin: 0; padding: 0;
   display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 18px;
 }
 .cost {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 6px 0; border-bottom: 1px dashed rgb(110 66 32 / 0.3);
+  padding: 6px 0; border-bottom: 2px dotted rgb(90 50 28 / 0.22);
 }
 .cost__name { font-weight: 700; font-family: var(--font-display); }
 .cost__points { margin-left: 6px; font: 700 0.7rem var(--font-ui); color: var(--wood-500); }

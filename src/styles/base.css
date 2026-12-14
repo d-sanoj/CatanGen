@@ -10,13 +10,17 @@ body {
   font-size: 15px;
   line-height: 1.45;
   color: var(--ink);
-  background:
-    radial-gradient(1200px 600px at 50% -10%, rgb(122 184 224 / 0.35), transparent 70%),
-    radial-gradient(circle at 50% 30%, var(--sea-700), var(--sea-900) 60%, var(--sea-950));
+  background-color: var(--cream);
+  background-image:
+    radial-gradient(900px 420px at 50% -8%, rgb(249 205 133 / 0.55), transparent 70%),
+    radial-gradient(1400px 380px at 50% 112%, var(--meadow-light), transparent 70%),
+    radial-gradient(circle at 18px 18px, rgb(240 169 78 / 0.13) 7px, transparent 8px),
+    radial-gradient(circle at 54px 50px, rgb(240 169 78 / 0.09) 5px, transparent 6px);
+  background-size: auto, auto, 72px 72px, 72px 72px;
   background-attachment: fixed;
 }
 
-h1, h2, h3 { font-family: var(--font-display); margin: 0; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 800; margin: 0; }
 
 button, input { font: inherit; color: inherit; }
 
@@ -25,8 +29,9 @@ kbd {
   min-width: 1.6em;
   padding: 0 0.35em;
   border-radius: 4px;
-  border: 1px solid rgb(255 255 255 / 0.35);
-  background: rgb(255 255 255 / 0.12);
+  border: 1.5px solid var(--bark);
+  background: var(--wool);
+  box-shadow: 0 2px 0 var(--bark);
   font: 600 0.8em/1.6 var(--font-ui);
   text-align: center;
 }
@@ -42,7 +47,7 @@ kbd {
 
 .skip-link {
   position: absolute; left: 12px; top: -48px; z-index: 10;
-  padding: 8px 14px; border-radius: var(--radius-small);
+  padding: 8px 14px; border-radius: var(--radius-small); border: var(--outline);
   background: var(--parchment); color: var(--ink); font-weight: 600;
 }
 .skip-link:focus { top: 12px; }

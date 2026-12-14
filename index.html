@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CatanGen · Fair & random board generator</title>
   <meta name="description" content="Generate random or fair boards for Catan: 3–4 and 5–6 players, fair-play rules you can switch on and off, hidden numbers you flip at the table, balance scores and share links.">
-  <meta name="theme-color" content="#1d5f8f">
+  <meta name="theme-color" content="#f0a94e">
   <meta property="og:title" content="CatanGen · Fair & random board generator">
   <meta property="og:description" content="Random, fair and tournament boards with hidden numbers, balance scores and share links.">
   <meta property="og:type" content="website">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="assets/icons/favicon-16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="src/styles/tokens.css">
   <link rel="stylesheet" href="src/styles/base.css">
@@ -28,20 +31,23 @@
 
   <header class="topbar">
     <div class="brand">
-      <img class="brand__logo" src="assets/logo.svg" width="44" height="44" alt="">
+      <picture>
+        <source srcset="assets/logo.webp" type="image/webp">
+        <img class="brand__logo" src="assets/logo.png" width="56" height="56" alt="">
+      </picture>
       <div>
         <h1 class="brand__name">CatanGen</h1>
-        <p class="brand__tagline">Fair &amp; random board generator</p>
+        <p class="brand__tagline">Fluffy, fair boards for game night</p>
       </div>
     </div>
-    <p class="topbar__hint">Shortcuts: <kbd>G</kbd> new board · <kbd>N</kbd> numbers · <kbd>T</kbd> terrain · <kbd>R</kbd> flip all</p>
+    <p class="topbar__hint">Shortcuts: <kbd>G</kbd> new board · <kbd>N</kbd> numbers · <kbd>T</kbd> resources · <kbd>R</kbd> flip all</p>
   </header>
 
   <main class="layout">
     <section class="stage" aria-label="Game board">
       <div class="board-frame">
         <div id="board" class="board">
-          <p class="board__loading">Shuffling tiles…</p>
+          <p class="board__loading">Rounding up the sheep…</p>
         </div>
       </div>
       <div id="actions" class="action-bar" role="toolbar" aria-label="Board actions"></div>
