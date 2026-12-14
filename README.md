@@ -1,1 +1,135 @@
 # CatanGen
+
+A fan-made board generator for Catan. It builds fair, random boards for
+3–4 and 5–6 players, lets you hide the numbers and flip them one by one,
+and scores how balanced each board is. It is a plain static site: no build
+step, no server, no tracking.
+
+## Features
+
+- **Modes:** Random, Fair, Tournament and Beginner (the fixed starter board).
+  Changing any rule switches to Custom.
+- **Fair-play rules, each one a separate switch:**
+  - no 6 next to 8
+  - no 2 next to 12
+  - no matching numbers side by side
+  - no corner worth more than 12 pips
+  - balanced resources (each resource gets a fair share of the dice)
+  - no same terrain side by side
+  - harbor balance (a 2:1 harbor never sits on its own resource)
+  - desert in the center
+- **Two sizes:** 19 hexes for 3–4 players and 30 hexes for 5–6 players.
+- **Reshuffle one part:** numbers only, terrain only or harbors only.
+- **Hidden numbers:** tokens lie face down. Tap one to flip it with a
+  coin-flip animation, flip the next one, or reveal them all. The fair-play
+  rules still apply to hidden boards.
+- **Board stats:** a balance score from 0 to 100, dice share per resource,
+  the strongest settlement spots and a check of every rule.
+- **Seeds and sharing:** every board has a seed like `windy-harbor-27`.
+  The same seed and settings always give the same board. Copy link shares
+  the exact board, settings included.
+- **Export:** save the board as a PNG or print it with a summary.
+- **Building costs card**, probability dots, red 6 and 8.
+- Original SVG tile art for all six terrains. Works on phones, with the
+  keyboard and with screen readers.
+
+### Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| G | New board |
+| N | Shuffle numbers |
+| T | Shuffle terrain |
+| H | Shuffle harbors |
+| F | Flip the next hidden number |
+| R | Reveal all numbers |
+
+## How the generator works
+
+Boards are built by a small constraint solver
+(`src/services/solver.service.js`). It places terrain first, then number
+tokens (highest-probability numbers first), then harbors, backtracking when
+a rule breaks. Each phase has a work budget and the whole search restarts
+up to 30 times. If a combination of rules can't be met in time, the
+generator relaxes the least important rule, tells you which one, and still
+gives you a board.
+
+Over 150 seeds per mode, every board met every active rule. Typical times
+in Node: under 1 ms for a 19-hex board and under 10 ms for a 30-hex
+tournament board.
+
+## Project structure
+
+```
+index.html              page shell
+_headers                Cloudflare Pages security and cache headers
+manifest.webmanifest
+assets/                 logo and favicon
+src/
+  main.js               entry point
+  config/               board specs, rules, modes, starter layouts
+  model/                HexGrid, Board, Settings, Store, app state and reducer
+  view/                 views (board SVG, controls, stats, toasts, print)
+    components/         tile art, tokens, harbors, icons, geometry
+  controller/           App, Board, Settings and Share controllers
+  services/             generator, solver, rules, fairness, share, storage,
+                        export, random numbers, starter layouts
+  middleware/           store middleware: validate settings, save state,
+                        keep the URL in sync
+  utils/                DOM helpers, event emitter, formatting
+  styles/               CSS split by concern
+tests/                  node:test suites
+```
+
+The app follows MVC. Views only draw and emit what the user asked for.
+Controllers turn those intents into store actions. The store runs every
+action through middleware and the reducer, and views re-render from the new
+state. Services hold the game logic and have no DOM code, so they can be
+tested in Node.
+
+## Run it locally
+
+ES modules need a web server, so opening `index.html` from disk won't work.
+
+```bash
+npm start            # python3 -m http.server 5173
+# or: npx serve .
+```
+
+Then open http://localhost:5173.
+
+## Tests
+
+```bash
+npm test
+```
+
+Needs Node 20 or newer. The tests check the hex grid, run the generator
+over many seeds in every mode and size, check share links and scoring.
+
+## Deploy to Cloudflare Pages
+
+1. Push this folder to a GitHub repository.
+2. In the Cloudflare dashboard, open **Workers & Pages**, choose
+   **Create**, then **Pages**, then **Connect to Git**, and pick the
+   repository.
+3. Use these build settings:
+   - Framework preset: **None**
+   - Build command: leave empty
+   - Build output directory: `/`
+4. Save and deploy. Every push to the main branch deploys again.
+
+Or deploy from your computer with Wrangler:
+
+```bash
+npx wrangler pages deploy . --project-name catangen
+```
+
+The `_headers` file sets a strict content security policy and caching
+rules. Pages picks it up by itself.
+
+## Disclaimer
+
+CatanGen is a free, fan-made tool. It is not affiliated with, endorsed by or
+sponsored by Catan GmbH or CATAN Studio. CATAN is a trademark of Catan GmbH.
+All artwork here is original.

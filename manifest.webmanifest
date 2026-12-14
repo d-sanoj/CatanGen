@@ -1,0 +1,9 @@
+{
+  "name": "CatanGen · Fair & random board generator",
+  "short_name": "CatanGen",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1d5f8f",
+  "theme_color": "#1d5f8f",
+  "icons": [{ "src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
