@@ -35,14 +35,6 @@ export const RESOURCE_ART = Object.freeze({
   desert: 'resource-desert',
 });
 
-/** Building pictures, keyed by building id. */
-export const BUILDING_ART = Object.freeze({
-  road: 'building-road',
-  settlement: 'building-settlement',
-  city: 'building-city',
-  development: 'building-dev-card',
-});
-
 /** Which sheep sits by the balance score. */
 export const SCORE_MASCOT = Object.freeze({
   hidden: 'mascot-sleeping',
@@ -65,7 +57,6 @@ export const ALL_ART = Object.freeze([...new Set([
   ...Object.values(ACTION_ART),
   ...Object.values(MODE_ART),
   ...Object.values(RESOURCE_ART),
-  ...Object.values(BUILDING_ART),
   ...Object.values(SCORE_MASCOT),
   ...Object.values(DEALER_ART),
 ])]);

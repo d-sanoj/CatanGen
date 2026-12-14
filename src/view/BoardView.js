@@ -66,6 +66,7 @@ export class BoardView extends Emitter {
   #staggerTimer = 0;
   #dealNext = null;
   #deal = null;
+  #animate = true;
 
   constructor(root) {
     super();
@@ -77,17 +78,23 @@ export class BoardView extends Emitter {
   }
 
   /**
-   * @param {{ board, hidden: Set<number>, hideMode: boolean, showPips: boolean }} props
+   * @param {{ board, hidden: Set<number>, hideMode: boolean, showPips: boolean, animate?: boolean }} props
    */
-  render({ board, hidden, hideMode, showPips }) {
+  render({ board, hidden, hideMode, showPips, animate = true }) {
     if (!board) return;
     const rebuilt = board !== this.#board;
+    // Turning animations off ends any show at once; while off, nothing moves.
+    if (!animate && this.#deal) this.#stopDeal();
+    this.#animate = animate;
     // Revealing or hiding numbers mid-show skips the show to the finished board first.
     if (!rebuilt && this.#deal && !sameSet(hidden, this.#hidden)) this.#stopDeal();
     if (rebuilt) this.#build(board, hidden);
     this.#svg.classList.toggle('is-hide-mode', hideMode);
     this.#svg.classList.toggle('hide-pips', !showPips);
     this.#syncTokens(board, hidden, hideMode, rebuilt);
+    // Flips are instant while animations are off; a fresh board turns them on itself.
+    if (!animate) this.#svg.classList.add('no-anim');
+    else if (!rebuilt) this.#svg.classList.remove('no-anim');
   }
 
   /**
@@ -195,7 +202,7 @@ export class BoardView extends Emitter {
     this.#svg = svg;
     this.#deal?.cancel();
     this.#deal = null;
-    if (this.#dealNext && oldSvg) {
+    if (this.#dealNext && oldSvg && this.#animate) {
       // The new board is already in place; a failed animation must never block it.
       try {
         this.#deal = playDeal(svg, oldSvg, this.#dealNext, { reducedMotion: prefersReducedMotion(this.#root) });
@@ -207,7 +214,9 @@ export class BoardView extends Emitter {
     }
     this.#board = board;
     this.#hidden = new Set(hidden);
-    requestAnimationFrame(() => requestAnimationFrame(() => svg.classList.remove('no-anim')));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (this.#animate) svg.classList.remove('no-anim');
+    }));
   }
 
   #seaLayer(grid) {
@@ -269,8 +278,9 @@ export class BoardView extends Emitter {
   #syncTokens(board, hidden, hideMode, rebuilt) {
     const revealedNow = [...this.#hidden].filter((i) => !hidden.has(i));
     // The sheep's hoof taps each number as it flips; without animation they flip in a quick ripple.
-    const reveal = !rebuilt && revealedNow.length ? this.#playReveal(revealedNow) : null;
-    const delays = reveal?.hits ?? (!rebuilt && revealedNow.length > 1
+    const moving = !rebuilt && this.#animate && revealedNow.length > 0;
+    const reveal = moving ? this.#playReveal(revealedNow) : null;
+    const delays = reveal?.hits ?? (moving && revealedNow.length > 1
       ? new Map(board.grid.centerOrder.filter((i) => revealedNow.includes(i)).map((i, k) => [i, k * STAGGER_MS]))
       : null);
 

@@ -77,7 +77,9 @@ export class ControlsView extends Emitter {
         h('fieldset', { class: 'field' },
           h('legend', {}, 'Mode ', customChip),
           segmented('mode', MODE_CHOICES.map((id) => ({ value: id, text: MODES[id].label, art: MODE_ART[id] })), 'Mode'),
-          modeHint)),
+          modeHint),
+        h('div', { class: 'switch-list' },
+          toggle({ name: 'animations', label: 'Animations', help: 'The sheep deals every new board. Turn off for instant changes.' }))),
       fold({ id: 'rules-title', title: 'Fair-play rules' },
         h('p', { class: 'panel__lead', text: 'Switch any rule on or off. The board rebuilds with the same seed.' }),
         h('div', { class: 'switch-list' }, RULES.map((rule) => toggle({ name: `rule:${rule.id}`, label: rule.label, help: rule.help }))),
@@ -105,6 +107,7 @@ export class ControlsView extends Emitter {
       rules: Object.fromEntries(RULES.map((rule) => [rule.id, this.#root.querySelector(`input[name="rule:${rule.id}"]`)])),
       hideNumbers: this.#root.querySelector('input[name="hideNumbers"]'),
       showPips: this.#root.querySelector('input[name="showPips"]'),
+      animations: this.#root.querySelector('input[name="animations"]'),
       revealNext: this.#root.querySelector('[data-action="reveal-next"]'),
       revealAll: this.#root.querySelector('[data-action="reveal-all"]'),
       hideAll: this.#root.querySelector('[data-action="hide-all"]'),
@@ -121,7 +124,7 @@ export class ControlsView extends Emitter {
     if (name === 'players') this.emit('players', value);
     else if (name === 'mode') this.emit('mode', value);
     else if (name?.startsWith('rule:')) this.emit('rule', { id: name.slice(5), value: checked });
-    else if (name === 'hideNumbers' || name === 'showPips') this.emit(name, checked);
+    else if (name === 'hideNumbers' || name === 'showPips' || name === 'animations') this.emit(name, checked);
   }
 
   /**
@@ -141,6 +144,7 @@ export class ControlsView extends Emitter {
     els.beginnerNote.hidden = !fixed;
     els.hideNumbers.checked = settings.hideNumbers;
     els.showPips.checked = settings.showPips;
+    els.animations.checked = settings.animations;
     els.revealNext.disabled = hiddenCount === 0;
     els.revealAll.disabled = hiddenCount === 0;
     els.hideAll.disabled = hiddenCount === tokenCount;

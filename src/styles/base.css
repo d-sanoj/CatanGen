@@ -62,5 +62,8 @@ kbd {
 }
 
 /* Scrolling still works everywhere; the bars just aren't drawn. */
-html, .sidebar, .costs { scrollbar-width: none; }
-html::-webkit-scrollbar, .sidebar::-webkit-scrollbar, .costs::-webkit-scrollbar { display: none; }
+html, .sidebar, .popup { scrollbar-width: none; }
+html::-webkit-scrollbar, .sidebar::-webkit-scrollbar, .popup::-webkit-scrollbar { display: none; }
+
+/* Animations switched off: every change is instant. */
+.no-motion *, .no-motion *::before, .no-motion *::after { animation: none !important; transition: none !important; }

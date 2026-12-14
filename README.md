@@ -33,7 +33,7 @@ step, no server, no tracking.
   The same seed and settings always give the same board. Copy link shares
   the exact board, settings included.
 - **Export:** save the board as a PNG or print it with a summary.
-- **Building costs card**, probability dots, red 6 and 8.
+- Probability dots, red 6 and 8, and an **Animations** switch for instant changes.
 - Painted tile art for all six tiles (five resources and the desert). Works on phones, with the
   keyboard and with screen readers.
 
@@ -122,7 +122,7 @@ over many seeds in every mode and size, check share links and scoring.
 The page tests load the real `index.html` and click through it in jsdom:
 every mode and rule switch, both board sizes, both reshuffles, hidden
 numbers, the balance panel, seeds and share links, PNG export, print, the
-costs card, saved settings, shortcuts, number tokens, and that nothing loads
+About pop-up, animations switch, saved settings, shortcuts, number tokens, and that nothing loads
 from outside the site. They need jsdom, which lives in `tests/package.json`
 so the site itself has no dependencies:
 

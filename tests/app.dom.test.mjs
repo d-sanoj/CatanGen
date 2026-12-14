@@ -494,26 +494,79 @@ pageTest('flipping numbers plays a tap or a sweep that turns each token as the h
   } finally { page.close(); }
 });
 
-pageTest('the building costs pop-up opens from the top bar and closes', async () => {
+pageTest('the building costs button and pop-up are gone', async () => {
   const page = await openPage();
   try {
-    const dialog = page.$('#costs');
-    const opener = page.$('#costs-open');
-    assert.equal(dialog.tagName, 'DIALOG');
-    assert.equal(dialog.hasAttribute('open'), false);
-    assert.equal(page.$$('#costs .cost').length, 4);
-    const city = [...page.$$('#costs .cost')].find((li) => li.textContent.includes('City'));
-    assert.equal(city.querySelector('.cost__price').getAttribute('aria-label'), '2 Grain, 3 Ore');
-    assert.deepEqual([...city.querySelectorAll('.cost__count')].map((n) => n.textContent), ['×2', '×3']);
-    opener.click();
-    assert.equal(dialog.hasAttribute('open'), true);
-    assert.equal(opener.getAttribute('aria-expanded'), 'true');
-    page.click('.costs__close');
-    assert.equal(dialog.hasAttribute('open'), false);
-    assert.equal(opener.getAttribute('aria-expanded'), 'false');
-    assert.equal(page.$('input[name="showCosts"]'), null, 'the old switch is gone');
+    assert.equal(page.$('#costs-open'), null);
+    assert.equal(page.$('#costs'), null);
+    assert.ok(!/building costs/i.test(page.doc.body.textContent));
     assert.deepEqual(page.errors, []);
   } finally { page.close(); }
+});
+
+pageTest('with animations off every change is instant, and it is on by default', async () => {
+  const page = await openPage();
+  try {
+    const { win } = page;
+    const calls = [];
+    win.Element.prototype.animate = function animate(keyframes, options) {
+      calls.push({ el: this, keyframes, options });
+      return { cancel() {} };
+    };
+    const toggle = page.$('input[name="animations"]');
+    assert.ok(toggle, 'there is an Animations switch');
+    assert.equal(toggle.checked, true, 'on by default');
+    assert.ok(!page.doc.documentElement.classList.contains('no-motion'));
+
+    // Switching off mid-deal skips straight to the finished board.
+    page.click('[data-action="generate"]');
+    assert.ok(page.$('.board-svg .deal-dealer'));
+    page.set('input[name="animations"]', false);
+    assert.equal(page.$('.board-svg .deal-dealer'), null, 'the running deal stops');
+    assert.ok(page.doc.documentElement.classList.contains('no-motion'));
+
+    calls.length = 0;
+    for (const action of ['generate', 'reshuffle-numbers', 'reshuffle-terrain']) {
+      const before = page.state.board;
+      page.click(`[data-action="${action}"]`);
+      assert.notEqual(page.state.board, before, `${action} still changes the board`);
+    }
+    assert.equal(calls.length, 0, 'nothing moves');
+    assert.equal(page.$('.board-svg .deal-dealer'), null, 'no dealer');
+    assert.equal(page.$('.board-svg .deal-ghost'), null, 'no pile');
+    assert.ok(!page.$('.board-svg').classList.contains('is-dealing'));
+
+    page.set('input[name="hideNumbers"]', true);
+    page.click('[data-action="reveal-all"]');
+    assert.equal(calls.length, 0, 'flipping plays no tap or sweep');
+    const tokens = [...page.$$('.board-svg .tokens .token')];
+    assert.ok(tokens.every((t) => !t.classList.contains('is-hidden')));
+    assert.ok(tokens.every((t) => t.style.getPropertyValue('--stagger') === '0ms'), 'all flip at once');
+    assert.ok(page.$('.board-svg').classList.contains('no-anim'), 'the flip itself is instant');
+
+    // Back on: the dealer comes back.
+    page.set('input[name="animations"]', true);
+    assert.ok(!page.doc.documentElement.classList.contains('no-motion'));
+    page.click('[data-action="generate"]');
+    assert.ok(page.$('.board-svg .deal-dealer'), 'the dealer is back');
+    assert.deepEqual(page.errors, []);
+  } finally { page.close(); }
+});
+
+pageTest('the animations choice is remembered', async () => {
+  const page = await openPage();
+  let storage;
+  try {
+    page.set('input[name="animations"]', false);
+    await page.wait(250); // settings save shortly after a change
+    const store = page.win.localStorage;
+    storage = Object.fromEntries([...Array(store.length).keys()].map((i) => [store.key(i), store.getItem(store.key(i))]));
+  } finally { page.close(); }
+  assert.ok(Object.keys(storage).length, 'settings are saved');
+  const again = await openPage({ storage });
+  try {
+    assert.equal(again.$('input[name="animations"]').checked, false);
+  } finally { again.close(); }
 });
 
 pageTest('the About pop-up holds the disclaimer, and the shortcut hints are gone', async () => {
@@ -527,7 +580,7 @@ pageTest('the About pop-up holds the disclaimer, and the shortcut hints are gone
     opener.click();
     assert.equal(dialog.hasAttribute('open'), true);
     assert.match(page.$('#about .about__text').textContent, /not affiliated/i);
-    page.click('#about .costs__close');
+    page.click('#about .popup__close');
     assert.equal(dialog.hasAttribute('open'), false);
     assert.equal(page.$('.topbar__hint'), null, 'no shortcuts line in the top bar');
     assert.ok([...page.$$('button[title]')].every((b) => !/\([A-Z]\)/.test(b.title)), 'no key letters in tooltips');
@@ -743,8 +796,8 @@ pageTest('a failing animation never blocks the board, and problems show on the p
     assert.equal(page.$('.board-svg .deal-ghost'), null, 'no half-built pile is left behind');
     assert.equal(page.$('.board-svg .deal-dealer'), null);
     assert.match(page.$('.problems').textContent, /deal animation: TypeError: animate broke/);
-    page.click('#costs-open');
-    assert.ok(page.$('#costs').hasAttribute('open'), 'the costs pop-up still opens');
+    page.click('#about-open');
+    assert.ok(page.$('#about').hasAttribute('open'), 'the About pop-up still opens');
   } finally { page.close(); }
 });
 

@@ -87,11 +87,3 @@ export const DEFAULT_SPEC_ID = 'standard';
 /** Expands a { value: count } map into a flat array. */
 export const expandCounts = (counts) =>
   Object.entries(counts).flatMap(([value, count]) => Array(count).fill(value));
-
-/** Building costs reference (resource terrain ids). */
-export const BUILDING_COSTS = deepFreeze([
-  { id: 'road', label: 'Road', points: 0, cost: ['forest', 'hills'] },
-  { id: 'settlement', label: 'Settlement', points: 1, cost: ['forest', 'hills', 'pasture', 'fields'] },
-  { id: 'city', label: 'City', points: 2, cost: ['fields', 'fields', 'mountains', 'mountains', 'mountains'] },
-  { id: 'development', label: 'Development card', points: 0, cost: ['pasture', 'fields', 'mountains'] },
-]);

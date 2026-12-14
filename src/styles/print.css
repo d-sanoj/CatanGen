@@ -7,7 +7,7 @@
   .brand__name { text-shadow: none; }
   .brand__logo { width: 44px; height: 44px; filter: none; animation: none; }
   .panel__title::before { display: none; }
-  .topbar__tools, .costs { display: none !important; }
+  .topbar__tools, .popup { display: none !important; }
   html, body { height: auto !important; overflow: visible !important; }
   .board-area, .board-frame { width: auto !important; display: block; }
   .sky, .mascot, .footer__sheep { display: none !important; }

@@ -43,7 +43,6 @@
 /* Keep the board in view while changing settings, when it fits on screen. */
 @media (min-width: 901px) and (min-height: 700px) {
   .stage { position: sticky; top: 12px; }
-  .stage:has(.costs:not([hidden])) { position: static; }
 }
 
 .board-area { display: grid; place-items: center; }

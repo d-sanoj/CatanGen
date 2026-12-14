@@ -16,10 +16,10 @@ export class PopUpView {
   constructor(dialog, opener, { id, title, body }) {
     this.#dialog = dialog;
     this.#opener = opener;
-    const close = h('button', { type: 'button', class: 'costs__close', 'aria-label': `Close ${title.toLowerCase()}`, text: '×' });
+    const close = h('button', { type: 'button', class: 'popup__close', 'aria-label': `Close ${title.toLowerCase()}`, text: '×' });
     dialog.replaceChildren(
-      h('div', { class: 'costs__head' },
-        h('h2', { class: 'costs__title', id, text: title }),
+      h('div', { class: 'popup__head' },
+        h('h2', { class: 'popup__title', id, text: title }),
         close),
       ...[body].flat());
     close.addEventListener('click', () => this.close());

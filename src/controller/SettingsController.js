@@ -41,6 +41,11 @@ export class SettingsController {
     this.#change({ showPips });
   }
 
+  /** Off: every board change is instant, with no dealer and no flips. */
+  setAnimations(animations) {
+    this.#change({ animations });
+  }
+
   /** Restores settings from a link or storage without touching the board. */
   restore(patch) {
     this.#change(patch);

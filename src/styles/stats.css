@@ -1,4 +1,4 @@
-/* Balance panel and the building costs pop-up. */
+/* Balance panel and the pop-up window. */
 .score { display: flex; align-items: center; gap: 14px; }
 .score__dial { position: relative; width: 88px; height: 88px; flex: none; }
 .gauge { width: 100%; height: 100%; transform: rotate(-90deg); }
@@ -63,8 +63,8 @@
 .check[data-ok="false"] .check__mark { color: var(--red); }
 .check__state { color: var(--ink-soft); font-size: 0.78rem; }
 
-/* Building costs pop-up ------------------------------------------------- */
-.costs {
+/* Pop-up window ------------------------------------------------------- */
+.popup {
   /* Fixed and centred even where a browser can't open it as a modal. */
   position: fixed; inset: 0; z-index: 30;
   width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
@@ -74,37 +74,16 @@
   box-shadow: 0 6px 0 rgb(90 50 28 / 0.25), var(--shadow);
   color: var(--ink);
 }
-.costs[open] { animation: costs-pop 260ms var(--bounce); }
-@keyframes costs-pop { from { transform: scale(0.92) translateY(8px); opacity: 0; } }
-.costs::backdrop { background: rgb(90 50 28 / 0.28); backdrop-filter: blur(2px); }
-.costs__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.costs__title { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; color: var(--bark); }
-.costs__close {
+.popup[open] { animation: popup-pop 260ms var(--bounce); }
+@keyframes popup-pop { from { transform: scale(0.92) translateY(8px); opacity: 0; } }
+.popup::backdrop { background: rgb(90 50 28 / 0.28); backdrop-filter: blur(2px); }
+.popup__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.popup__title { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; color: var(--bark); }
+.popup__close {
   width: 36px; height: 36px; border-radius: 50%; border: var(--outline);
   background: #fff; color: var(--bark); font: 800 1.3rem/1 var(--font-ui); cursor: pointer;
 }
-.costs__close:hover { background: var(--peach); }
-.costs__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.cost {
-  display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 10px;
-  padding: 10px; border-radius: var(--radius-small);
-  background: #fff; border: 2px solid rgb(90 50 28 / 0.18);
-}
-.cost__art { width: 56px; height: 56px; object-fit: contain; }
-.cost__body { min-width: 0; }
-.cost__name { margin: 0 0 6px; font: 700 0.95rem/1.15 var(--font-display); color: var(--bark); }
-.cost__points {
-  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
-  background: var(--honey-light); font: 800 0.68rem/1.5 var(--font-ui); color: var(--bark); vertical-align: 2px;
-}
-.cost__price { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 0; }
-.cost__item { display: inline-flex; align-items: center; gap: 1px; }
-.cost__item .icon { width: 26px; height: 26px; }
-.cost__count { font: 800 0.8rem var(--font-ui); color: var(--bark-soft); }
-
-@media (max-width: 420px) {
-  .costs__list { grid-template-columns: 1fr; }
-}
+.popup__close:hover { background: var(--peach); }
 
 @media (max-width: 380px) {
   .production__row { grid-template-columns: 22px 48px 1fr 48px; }

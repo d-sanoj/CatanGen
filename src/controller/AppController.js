@@ -15,7 +15,6 @@ import { createStorage } from '../services/storage.service.js';
 import { ActionBarView } from '../view/ActionBarView.js';
 import { BoardView } from '../view/BoardView.js';
 import { ControlsView } from '../view/ControlsView.js';
-import { CostsCardView } from '../view/CostsCardView.js';
 import { aboutView } from '../view/PopUpView.js';
 import { PrintSummaryView } from '../view/PrintSummaryView.js';
 import { StatsView } from '../view/StatsView.js';
@@ -68,7 +67,6 @@ export class AppController {
       actions: new ActionBarView($('actions')),
       controls: new ControlsView($('controls')),
       stats: new StatsView($('stats')),
-      costs: new CostsCardView($('costs'), $('costs-open')),
       about: aboutView($('about'), $('about-open')),
       print: new PrintSummaryView($('print-summary')),
       toast,
@@ -99,6 +97,7 @@ export class AppController {
     controls.on('rule', ({ id, value }) => this.#settings.setRule(id, value));
     controls.on('hideNumbers', (value) => this.#settings.setHideNumbers(value));
     controls.on('showPips', (value) => this.#settings.setShowPips(value));
+    controls.on('animations', (value) => this.#settings.setAnimations(value));
     controls.on('seed', (text) => this.#share.useSeed(text));
     this.#oneSectionOpen();
     this.#fadeSidebarEdge();
@@ -210,8 +209,10 @@ export class AppController {
     const analysis = this.#analysisFor(board);
     const fixedLayout = isFixedLayout(settings);
     const { views } = this;
+    this.#doc.documentElement.classList.toggle('no-motion', !settings.animations);
     views.board.render({
       board, hidden: this.#hiddenSet(hidden), hideMode: settings.hideNumbers, showPips: settings.showPips,
+      animate: settings.animations,
     });
     views.actions.render({ fixedLayout });
     views.controls.render({ settings, seed, hiddenCount: hidden.length, tokenCount: board.tokenIndices().length });
