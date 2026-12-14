@@ -2,12 +2,12 @@
  * Sidebar controls: players, mode, rule switches and number options.
  * Built once; render() only syncs control state. User input becomes emitted intents.
  */
-import { BOARD_SPECS } from '../config/constants.js?v=202612142030';
-import { ACTION_ART, MODE_ART } from '../config/art.js?v=202612142030';
-import { MODES, MODE_CHOICES, RULES } from '../config/rules.js?v=202612142030';
-import { Emitter } from '../utils/Emitter.js?v=202612142030';
-import { h } from '../utils/dom.js?v=202612142030';
-import { artImage } from './components/artImage.js?v=202612142030';
+import { BOARD_SPECS } from '../config/constants.js?v=202612142040';
+import { ACTION_ART, MODE_ART } from '../config/art.js?v=202612142040';
+import { MODES, MODE_CHOICES, RULES } from '../config/rules.js?v=202612142040';
+import { Emitter } from '../utils/Emitter.js?v=202612142040';
+import { h } from '../utils/dom.js?v=202612142040';
+import { artImage } from './components/artImage.js?v=202612142040';
 
 const segmented = (name, options, label) => h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': label },
   options.map(({ value, text, art }) => h('label', { class: 'segmented__option' },

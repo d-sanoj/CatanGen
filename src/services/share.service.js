@@ -8,10 +8,10 @@
  *   number per tile    2–9, a = 10, b = 11, c = 12 (desert cells skipped)
  *   harbor per slot    3 = generic 3:1, otherwise the terrain code of a 2:1 harbor
  */
-import { BOARD_SPECS, GENERIC_HARBOR, TERRAIN_INFO, DESERT } from '../config/constants.js?v=202612142030';
-import { RULE_IDS, MODES } from '../config/rules.js?v=202612142030';
-import { Board } from '../model/Board.js?v=202612142030';
-import { HexGrid } from '../model/HexGrid.js?v=202612142030';
+import { BOARD_SPECS, GENERIC_HARBOR, TERRAIN_INFO, DESERT } from '../config/constants.js?v=202612142040';
+import { RULE_IDS, MODES } from '../config/rules.js?v=202612142040';
+import { Board } from '../model/Board.js?v=202612142040';
+import { HexGrid } from '../model/HexGrid.js?v=202612142040';
 
 const VERSION = '1';
 const NUMBER_CHARS = '__23456789abc';

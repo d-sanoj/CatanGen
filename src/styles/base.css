@@ -52,6 +52,9 @@ kbd {
 }
 .skip-link:focus { top: 12px; }
 
+/* Blank until the first board is drawn (src/boot.js), then shown at once, no fade. */
+.is-booting body > * { visibility: hidden; }
+
 .noscript {
   margin: 24px auto; max-width: 480px; padding: 16px; text-align: center;
   background: var(--parchment); border-radius: var(--radius);

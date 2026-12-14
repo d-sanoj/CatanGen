@@ -72,3 +72,31 @@ test('the page has no loading screen and fetches the first board\'s art up front
     assert.match(html, new RegExp(`rel="preload" as="image" type="image/webp" href="assets/${art}\\.webp"`));
   }
 });
+
+test('the page stays blank until the first board is drawn, and never stays hidden', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const head = html.slice(0, html.indexOf('</head>'));
+  const bootTag = head.indexOf('<script src="src/boot.js?v=');
+  assert.ok(bootTag > head.lastIndexOf('rel="stylesheet"'), 'boot.js is a plain script in the head, after the styles');
+  assert.ok(bootTag < head.indexOf('type="module"'), 'boot.js runs before the app');
+
+  const classes = new Set();
+  const timers = [];
+  const document = { documentElement: { classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) } } };
+  runInNewContext(await readFile(new URL('../src/boot.js', import.meta.url), 'utf8'), {
+    document, setTimeout: (fn, ms) => timers.push({ fn, ms }),
+  });
+  assert.ok(classes.has('is-booting'), 'the page starts hidden');
+  assert.equal(timers.length, 1);
+  assert.ok(timers[0].ms <= 3000, 'it shows itself within 3 seconds even if the app never starts');
+  timers[0].fn();
+  assert.ok(!classes.has('is-booting'));
+
+  const css = await readFile(new URL('../src/styles/base.css', import.meta.url), 'utf8');
+  assert.match(css, /\.is-booting body > \* \{ visibility: hidden; \}/, 'hidden without moving anything');
+  assert.doesNotMatch(css, /\.is-booting[^{]*\{[^}]*(transition|animation)/, 'shown at once, no fade');
+  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /classList\.remove\('is-booting'\)/, 'main.js shows the page once the board is drawn');
+  assert.match(main, /reportProblem\(error, 'start-up'\);\s*reveal\(\);/, 'a start-up error still shows the page');
+});

@@ -1,7 +1,7 @@
 /**
  * Settings changes and their side effects on the board.
  */
-import { Actions } from '../model/appState.js?v=202612142030';
+import { Actions } from '../model/appState.js?v=202612142040';
 
 export class SettingsController {
   #store;

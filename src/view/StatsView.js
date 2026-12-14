@@ -2,12 +2,12 @@
  * The balance panel: score gauge, resource odds, strongest spots and a rule check.
  * Number-revealing details stay covered while any token is face down.
  */
-import { TERRAIN_INFO } from '../config/constants.js?v=202612142030';
-import { RULES, RULE_BY_ID } from '../config/rules.js?v=202612142030';
-import { SCORE_MASCOT, RESOURCE_ART, artSrc } from '../config/art.js?v=202612142030';
-import { h, fromMarkup } from '../utils/dom.js?v=202612142030';
-import { listJoin, percent } from '../utils/format.js?v=202612142030';
-import { artImage } from './components/artImage.js?v=202612142030';
+import { TERRAIN_INFO } from '../config/constants.js?v=202612142040';
+import { RULES, RULE_BY_ID } from '../config/rules.js?v=202612142040';
+import { SCORE_MASCOT, RESOURCE_ART, artSrc } from '../config/art.js?v=202612142040';
+import { h, fromMarkup } from '../utils/dom.js?v=202612142040';
+import { listJoin, percent } from '../utils/format.js?v=202612142040';
+import { artImage } from './components/artImage.js?v=202612142040';
 
 const GAUGE_RADIUS = 34;
 const GAUGE_LENGTH = 2 * Math.PI * GAUGE_RADIUS;

@@ -2,28 +2,28 @@
  * Composition root: creates the store, views and controllers, wires intents to actions
  * and renders views from state. Views never touch the store directly.
  */
-import { appReducer, createInitialState } from '../model/appState.js?v=202612142030';
-import { Board } from '../model/Board.js?v=202612142030';
-import { createStore } from '../model/Store.js?v=202612142030';
-import { isFixedLayout, sanitizeSettings } from '../model/Settings.js?v=202612142030';
-import { persistState } from '../middleware/persistState.js?v=202612142030';
-import { syncUrl } from '../middleware/syncUrl.js?v=202612142030';
-import { validateSettings } from '../middleware/validateSettings.js?v=202612142030';
-import { analyzeBoard } from '../services/fairness.service.js?v=202612142030';
-import { parseShareHash } from '../services/share.service.js?v=202612142030';
-import { createStorage } from '../services/storage.service.js?v=202612142030';
-import { ActionBarView } from '../view/ActionBarView.js?v=202612142030';
-import { BoardView } from '../view/BoardView.js?v=202612142030';
-import { ControlsView } from '../view/ControlsView.js?v=202612142030';
-import { aboutView } from '../view/PopUpView.js?v=202612142030';
-import { PrintSummaryView } from '../view/PrintSummaryView.js?v=202612142030';
-import { StatsView } from '../view/StatsView.js?v=202612142030';
-import { ToastView } from '../view/ToastView.js?v=202612142030';
-import { TopbarToolsView } from '../view/TopbarToolsView.js?v=202612142030';
-import { BoardController } from './BoardController.js?v=202612142030';
-import { SettingsController } from './SettingsController.js?v=202612142030';
-import { ShareController } from './ShareController.js?v=202612142030';
-import { reportProblem } from '../utils/problems.js?v=202612142030';
+import { appReducer, createInitialState } from '../model/appState.js?v=202612142040';
+import { Board } from '../model/Board.js?v=202612142040';
+import { createStore } from '../model/Store.js?v=202612142040';
+import { isFixedLayout, sanitizeSettings } from '../model/Settings.js?v=202612142040';
+import { persistState } from '../middleware/persistState.js?v=202612142040';
+import { syncUrl } from '../middleware/syncUrl.js?v=202612142040';
+import { validateSettings } from '../middleware/validateSettings.js?v=202612142040';
+import { analyzeBoard } from '../services/fairness.service.js?v=202612142040';
+import { parseShareHash } from '../services/share.service.js?v=202612142040';
+import { createStorage } from '../services/storage.service.js?v=202612142040';
+import { ActionBarView } from '../view/ActionBarView.js?v=202612142040';
+import { BoardView } from '../view/BoardView.js?v=202612142040';
+import { ControlsView } from '../view/ControlsView.js?v=202612142040';
+import { aboutView } from '../view/PopUpView.js?v=202612142040';
+import { PrintSummaryView } from '../view/PrintSummaryView.js?v=202612142040';
+import { StatsView } from '../view/StatsView.js?v=202612142040';
+import { ToastView } from '../view/ToastView.js?v=202612142040';
+import { TopbarToolsView } from '../view/TopbarToolsView.js?v=202612142040';
+import { BoardController } from './BoardController.js?v=202612142040';
+import { SettingsController } from './SettingsController.js?v=202612142040';
+import { ShareController } from './ShareController.js?v=202612142040';
+import { reportProblem } from '../utils/problems.js?v=202612142040';
 
 const SHORTCUTS = Object.freeze({
   g: 'generate',
