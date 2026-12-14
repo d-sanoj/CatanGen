@@ -11,6 +11,7 @@ import { HEX_RADIUS, hexPoints, toBoard } from './components/geometry.js';
 import { tileDefsMarkup } from './components/tileArt.js';
 import { createToken } from './components/token.js';
 import { playDeal } from './components/dealAnimation.js';
+import { reportProblem } from '../utils/problems.js';
 
 const STAGGER_MS = 65;
 const FLIP_MS = 340;
@@ -176,7 +177,17 @@ export class BoardView extends Emitter {
     this.#root.replaceChildren(svg);
     this.#svg = svg;
     this.#deal?.cancel();
-    this.#deal = this.#dealNext && oldSvg ? playDeal(svg, oldSvg, this.#dealNext, { reducedMotion: prefersReducedMotion(this.#root) }) : null;
+    this.#deal = null;
+    if (this.#dealNext && oldSvg) {
+      // The new board is already in place; a failed animation must never block it.
+      try {
+        this.#deal = playDeal(svg, oldSvg, this.#dealNext, { reducedMotion: prefersReducedMotion(this.#root) });
+      } catch (error) {
+        svg.querySelectorAll('.deal-ghost, .deal-hands').forEach((node) => node.remove());
+        svg.classList.remove('is-dealing');
+        reportProblem(error, 'deal animation');
+      }
+    }
     this.#board = board;
     this.#hidden = new Set(hidden);
     requestAnimationFrame(() => requestAnimationFrame(() => svg.classList.remove('no-anim')));

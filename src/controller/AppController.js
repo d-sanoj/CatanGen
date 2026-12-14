@@ -22,6 +22,7 @@ import { ToastView } from '../view/ToastView.js';
 import { BoardController } from './BoardController.js';
 import { SettingsController } from './SettingsController.js';
 import { ShareController } from './ShareController.js';
+import { reportProblem } from '../utils/problems.js';
 
 const SHORTCUTS = Object.freeze({
   g: 'generate',
@@ -125,7 +126,11 @@ export class AppController {
       export: () => this.#share.exportPng(),
       print: () => this.#share.print(),
     };
-    handlers[action]?.();
+    try {
+      handlers[action]?.();
+    } catch (error) {
+      reportProblem(error, action);
+    }
   }
 
   #bindKeyboard() {

@@ -631,3 +631,30 @@ test('every sheep picture the code and styles ask for is in the site and kept sm
   const unused = fs.readdirSync(path.join(ROOT, 'assets/art')).filter((name) => !wanted.has(`assets/art/${name}`));
   assert.deepEqual(unused, [], 'every file in assets/art is used');
 });
+
+pageTest('a failing animation never blocks the board, and problems show on the page', async () => {
+  const page = await openPage();
+  try {
+    const { win } = page;
+    const { watchForProblems, BUILD } = await import('../src/utils/problems.js');
+    watchForProblems(win);
+    assert.equal(page.$('.footer__build').textContent, `Build ${BUILD}`, 'the footer says which code is running');
+    win.Element.prototype.animate = () => { throw new TypeError('animate broke'); };
+    const before = page.state.board;
+    page.click('[data-action="generate"]');
+    assert.notEqual(page.state.board, before, 'the new board still arrives');
+    assert.equal(page.$('.board-svg .deal-ghost'), null, 'no half-built pile is left behind');
+    assert.equal(page.$('.board-svg .deal-hands'), null);
+    assert.match(page.$('.problems').textContent, /deal animation: TypeError: animate broke/);
+    page.click('#costs-open');
+    assert.ok(page.$('#costs').hasAttribute('open'), 'the costs pop-up still opens');
+  } finally { page.close(); }
+});
+
+test('the page entry point loads the app and the problem reporter', () => {
+  const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /<script type="module" src="src\/main\.js"><\/script>/);
+  assert.match(main, /from '\.\/controller\/AppController\.js'/);
+  assert.match(main, /watchForProblems\(window\)/);
+});

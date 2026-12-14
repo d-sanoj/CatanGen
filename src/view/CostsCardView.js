@@ -61,8 +61,12 @@ export class CostsCardView {
   }
 
   open() {
-    if (typeof this.#dialog.showModal === 'function') this.#dialog.showModal();
-    else this.#dialog.setAttribute('open', '');
+    try {
+      if (typeof this.#dialog.showModal !== 'function') throw new Error('no showModal');
+      this.#dialog.showModal();
+    } catch {
+      this.#dialog.setAttribute('open', '');
+    }
     this.#sync();
   }
 

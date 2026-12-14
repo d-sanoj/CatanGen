@@ -191,3 +191,18 @@
 @keyframes toast-out { to { opacity: 0; transform: translateY(12px); } }
 
 @media (max-width: 900px) { .toasts { bottom: 92px; } }
+
+/* Script errors shown on the page (see utils/problems.js). */
+.problems {
+  position: fixed; left: 50%; top: 12px; z-index: 50; transform: translateX(-50%);
+  width: min(560px, calc(100vw - 24px)); padding: 12px 40px 12px 16px;
+  border-radius: var(--radius-small); border: 2px solid #9b2c1f;
+  background: #fff1ee; color: #5a1a12; font-size: 0.85rem;
+  box-shadow: var(--shadow);
+}
+.problems__list { margin: 6px 0 0; padding-left: 18px; word-break: break-word; }
+.problems__close {
+  position: absolute; top: 6px; right: 8px; width: 28px; height: 28px;
+  border: 0; background: none; font: 800 1.2rem/1 var(--font-ui); color: inherit; cursor: pointer;
+}
+.footer__build { margin: 2px 0 0; font-size: 0.68rem; opacity: 0.65; }
