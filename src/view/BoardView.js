@@ -3,6 +3,7 @@
  * Rebuilds only when the board changes; hide/reveal just toggles classes so flips animate.
  */
 import { DESERT, TERRAIN_INFO } from '../config/constants.js';
+import { BOARD_FRAMES, TILE_RIM, tileArtSrc } from '../config/frames.js';
 import { Emitter } from '../utils/Emitter.js';
 import { fromMarkup, s } from '../utils/dom.js';
 import { createHarbor } from './components/harbor.js';
@@ -13,6 +14,40 @@ import { createToken } from './components/token.js';
 const STAGGER_MS = 65;
 const FLIP_MS = 340;
 /** Embedded so exported images keep the same lettering. */
+/** Land tiles sit slightly inside their hex so a thin line of coast shows between them. */
+const TILE_SCALE = 0.97;
+/** Radius of the painted area inside a tile's rim. */
+const ART_RADIUS = 88;
+const SQRT3 = Math.sqrt(3);
+
+/** An <image> that loads WebP and falls back to PNG. */
+const artImage = (src, attrs) => s('image', {
+  href: `${src}.webp`,
+  preserveAspectRatio: 'none',
+  ...attrs,
+  onerror: (event) => {
+    const image = event.currentTarget;
+    if (image.dataset.fallback) return;
+    image.dataset.fallback = 'png';
+    image.setAttribute('href', `${src}.png`);
+  },
+});
+
+/** Where a painted frame sits in board units, so its island hole lines up with the hex grid. */
+function frameBox(frame) {
+  const k = HEX_RADIUS / frame.hexRadius;
+  return {
+    x: +(-frame.centerX * k).toFixed(2),
+    y: +(-frame.centerY * k).toFixed(2),
+    width: +(frame.width * k).toFixed(2),
+    height: +(frame.height * k).toFixed(2),
+  };
+}
+
+/** Built with the DOM, not markup: the HTML parser lowercases newer SVG tags like feDropShadow. */
+const frameShadow = () => s('filter', { id: 'cg-frame-shadow', x: '-4%', y: '-4%', width: '108%', height: '112%' },
+  s('feDropShadow', { dx: 0, dy: 6, stdDeviation: 7, 'flood-color': '#0b2236', 'flood-opacity': 0.45 }));
+
 const TEXT_STYLE = 'text { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; }';
 
 export class BoardView extends Emitter {
@@ -64,9 +99,18 @@ export class BoardView extends Emitter {
 
   #build(board, hidden) {
     const { grid } = board;
-    const { minX, minY, maxX, maxY } = grid.bounds;
-    const pad = 0.15;
-    const [x, y, width, height] = [minX - pad, minY - pad, maxX - minX + pad * 2, maxY - minY + pad * 2].map(toBoard);
+    const frame = BOARD_FRAMES[board.specId] ?? null;
+    let box;
+    if (frame) {
+      const pad = 14;
+      const f = frameBox(frame);
+      box = [f.x - pad, f.y - pad, f.width + pad * 2, f.height + pad * 2];
+    } else {
+      const { minX, minY, maxX, maxY } = grid.bounds;
+      const pad = 0.15;
+      box = [minX - pad, minY - pad, maxX - minX + pad * 2, maxY - minY + pad * 2].map(toBoard);
+    }
+    const [x, y, width, height] = box;
     const viewBox = `${x} ${y} ${width} ${height}`;
 
     const svg = s('svg', {
@@ -78,13 +122,18 @@ export class BoardView extends Emitter {
     });
     // The wrapper <svg> makes the parser create SVG elements; its children move into <defs>.
     const parsed = fromMarkup(`<svg xmlns="http://www.w3.org/2000/svg">${tileDefsMarkup()}</svg>`).firstElementChild;
-    svg.append(s('defs', {}, [...parsed.childNodes]), s('style', { text: TEXT_STYLE }));
+    svg.append(s('defs', {}, [...parsed.childNodes], frame ? frameShadow() : null), s('style', { text: TEXT_STYLE }));
 
-    svg.append(s('rect', { x, y, width, height, fill: '#1f659a' }));
-    svg.append(this.#seaLayer(grid));
-    svg.append(s('g', { class: 'harbors' },
-      grid.harborSlots.map((slot, i) => createHarbor({ slot, type: board.harbors[i], vertices: grid.vertices }))));
-    svg.append(this.#landLayer(board));
+    if (frame) {
+      // The island sits under the frame; the frame's coastline covers the tiles' outer edges.
+      svg.append(this.#islandBase(grid), this.#landLayer(board), this.#frameLayer(frame));
+    } else {
+      svg.append(s('rect', { x, y, width, height, fill: '#1f659a' }));
+      svg.append(this.#seaLayer(grid));
+      svg.append(s('g', { class: 'harbors' },
+        grid.harborSlots.map((slot, i) => createHarbor({ slot, type: board.harbors[i], vertices: grid.vertices }))));
+      svg.append(this.#landLayer(board));
+    }
 
     this.#tokens.clear();
     const tokens = s('g', { class: 'tokens' });
@@ -128,10 +177,28 @@ export class BoardView extends Emitter {
       })));
   }
 
+  /** Sandy ground under the tiles, filling the frame's island hole. */
+  #islandBase(grid) {
+    const ring = hexPoints(HEX_RADIUS + 1);
+    return s('g', { class: 'island' }, grid.cells.map((cell) => s('polygon', {
+      points: ring,
+      transform: `translate(${toBoard(cell.x)} ${toBoard(cell.y)})`,
+      fill: '#e2cd97',
+      stroke: '#e2cd97',
+      'stroke-width': 1,
+    })));
+  }
+
+  #frameLayer(frame) {
+    return s('g', { class: 'frame' }, artImage(frame.src, { ...frameBox(frame), filter: 'url(#cg-frame-shadow)' }));
+  }
+
   #landLayer(board) {
     const { grid } = board;
-    const inner = hexPoints(HEX_RADIUS * 0.955);
-    const bevel = hexPoints(HEX_RADIUS * 0.86);
+    const rim = hexPoints(HEX_RADIUS * TILE_SCALE);
+    const artEdge = hexPoints(ART_RADIUS);
+    const art = { x: -(SQRT3 / 2) * ART_RADIUS, y: -ART_RADIUS, width: SQRT3 * ART_RADIUS, height: 2 * ART_RADIUS };
+    Object.keys(art).forEach((key) => { art[key] = +art[key].toFixed(2); });
     return s('g', { class: 'tiles' }, grid.cells.map((cell) => {
       const terrain = board.terrains[cell.index];
       const info = TERRAIN_INFO[terrain];
@@ -140,9 +207,9 @@ export class BoardView extends Emitter {
         transform: `translate(${toBoard(cell.x)} ${toBoard(cell.y)})`,
       },
       s('title', { text: terrain === DESERT ? 'Desert (robber starts here)' : `${info.label}: produces ${info.resource}` }),
-      s('g', { transform: 'scale(.955)' }, s('use', { href: `#cg-art-${terrain}` })),
-      s('polygon', { points: inner, fill: 'none', stroke: '#5b4426', 'stroke-width': 3, opacity: 0.55 }),
-      s('polygon', { points: bevel, fill: 'none', stroke: '#fff', 'stroke-width': 2, opacity: 0.16 }));
+      s('polygon', { points: rim, fill: '#f4e5c4', stroke: TILE_RIM[terrain], 'stroke-width': 3, 'stroke-linejoin': 'round' }),
+      artImage(tileArtSrc(terrain), art),
+      s('polygon', { points: artEdge, fill: 'none', stroke: '#c9ad7a', 'stroke-width': 1.2, opacity: 0.7 }));
     }));
   }
 
