@@ -4,14 +4,15 @@
  */
 import { TERRAIN_INFO } from '../config/constants.js';
 import { RULES, RULE_BY_ID } from '../config/rules.js';
+import { SCORE_MASCOT, RESOURCE_ART, artSrc } from '../config/art.js';
 import { h, fromMarkup } from '../utils/dom.js';
 import { listJoin, percent } from '../utils/format.js';
-import { resourceIconMarkup } from './components/resourceIcons.js';
+import { artImage } from './components/artImage.js';
 
 const GAUGE_RADIUS = 34;
 const GAUGE_LENGTH = 2 * Math.PI * GAUGE_RADIUS;
 
-const icon = (terrain) => fromMarkup(resourceIconMarkup(terrain, TERRAIN_INFO[terrain].resource));
+const icon = (terrain, alt = TERRAIN_INFO[terrain].resource) => artImage(RESOURCE_ART[terrain], { alt, className: 'icon' });
 
 const STATUS_TEXT = Object.freeze({ fair: 'Fair', high: 'Rich', low: 'Scarce' });
 
@@ -42,13 +43,15 @@ export class StatsView {
       h('h3', { class: 'panel__subtitle', text: 'Strongest starting spots' }),
       spots);
 
+    const mascot = artImage(SCORE_MASCOT.fair, { className: 'score__mascot', size: 72 });
     root.replaceChildren(h('section', { class: 'panel stats', 'aria-labelledby': 'stats-title' },
       h('h2', { class: 'panel__title', id: 'stats-title', text: 'Balance' }),
       h('div', { class: 'score' },
         h('div', { class: 'score__dial' }, gauge, h('div', { class: 'score__label' }, value, h('small', { text: '/100' }))),
         h('div', { class: 'score__text' },
           grade,
-          h('p', { class: 'score__note', text: 'Mixes resource odds, hot spots, number spread, resource clumps and harbors.' }))),
+          h('p', { class: 'score__note', text: 'Mixes resource odds, hot spots, number spread, resource clumps and harbors.' })),
+        mascot),
       relaxed,
       covered,
       details,
@@ -58,7 +61,7 @@ export class StatsView {
     this.#els = {
       dial: root.querySelector('.gauge__value'),
       score: root.querySelector('.score'),
-      value, grade, relaxed, covered, details, production, spots, checks,
+      value, grade, relaxed, covered, details, production, spots, checks, mascot,
     };
   }
 
@@ -71,6 +74,8 @@ export class StatsView {
     els.value.textContent = String(analysis.score);
     els.grade.textContent = analysis.grade;
     els.score.dataset.tone = analysis.tone;
+    const mascot = artSrc(SCORE_MASCOT[numbersHidden ? 'hidden' : analysis.tone] ?? SCORE_MASCOT.fair);
+    if (els.mascot.getAttribute('src') !== mascot) els.mascot.setAttribute('src', mascot);
     els.dial.style.strokeDashoffset = String(GAUGE_LENGTH * (1 - analysis.score / 100));
 
     els.relaxed.hidden = relaxed.length === 0;
@@ -92,7 +97,7 @@ export class StatsView {
     this.#els.production.replaceChildren(...rows.map((row) => {
       const info = TERRAIN_INFO[row.terrain];
       return h('li', { class: 'production__row', 'data-status': row.status },
-        icon(row.terrain),
+        icon(row.terrain, ''),
         h('span', { class: 'production__name', text: info.resource }),
         h('span', { class: 'bar', role: 'img', 'aria-label': `${info.resource}: ${percent(row.share)} of all dice dots, fair share ${percent(row.expectedShare)}` },
           h('span', { class: 'bar__fill', style: { '--w': percent(row.share / widest, 1), '--c': info.color } }),

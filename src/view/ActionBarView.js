@@ -1,8 +1,10 @@
 /**
  * The main actions under the board: a new board and the two partial reshuffles.
  */
+import { ACTION_ART } from '../config/art.js';
 import { Emitter } from '../utils/Emitter.js';
 import { h } from '../utils/dom.js';
+import { artImage } from './components/artImage.js';
 
 const ACTIONS = Object.freeze([
   { action: 'generate', text: 'New board', key: 'G', variant: 'primary', title: 'Build a brand new board (G)' },
@@ -22,7 +24,9 @@ export class ActionBarView extends Emitter {
         'data-action': action,
         title,
         'aria-keyshortcuts': key,
-      }, variant === 'primary' ? text : h('span', {}, h('span', { class: 'btn__prefix', text: 'Shuffle ' }), text))),
+      },
+      artImage(ACTION_ART[action], { className: 'btn__icon', size: variant === 'primary' ? 30 : 26 }),
+      variant === 'primary' ? text : h('span', {}, h('span', { class: 'btn__prefix', text: 'Shuffle ' }), text))),
     );
     this.#buttons = [...root.querySelectorAll('button')];
     root.addEventListener('click', (event) => {

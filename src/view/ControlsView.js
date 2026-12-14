@@ -3,14 +3,16 @@
  * Built once; render() only syncs control state. User input becomes emitted intents.
  */
 import { BOARD_SPECS } from '../config/constants.js';
+import { ACTION_ART, MODE_ART } from '../config/art.js';
 import { MODES, MODE_CHOICES, RULES } from '../config/rules.js';
 import { Emitter } from '../utils/Emitter.js';
 import { h } from '../utils/dom.js';
+import { artImage } from './components/artImage.js';
 
 const segmented = (name, options, label) => h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': label },
-  options.map(({ value, text }) => h('label', { class: 'segmented__option' },
+  options.map(({ value, text, art }) => h('label', { class: 'segmented__option' },
     h('input', { type: 'radio', name, value }),
-    h('span', { text }))));
+    h('span', {}, art ? artImage(art, { className: 'segmented__art', size: 34 }) : null, text))));
 
 const toggle = ({ name, label, help }) => h('label', { class: 'switch' },
   h('input', { type: 'checkbox', role: 'switch', name }),
@@ -18,7 +20,8 @@ const toggle = ({ name, label, help }) => h('label', { class: 'switch' },
   h('span', { class: 'switch__text' }, h('strong', { text: label }), help ? h('small', { text: help }) : null));
 
 const button = (action, text, { variant = 'wood', title } = {}) =>
-  h('button', { type: 'button', class: `btn btn--${variant}`, 'data-action': action, title }, text);
+  h('button', { type: 'button', class: `btn btn--${variant}`, 'data-action': action, title },
+    ACTION_ART[action] ? artImage(ACTION_ART[action], { className: 'btn__icon' }) : null, text);
 
 export class ControlsView extends Emitter {
   #root;
@@ -69,7 +72,7 @@ export class ControlsView extends Emitter {
           segmented('players', Object.values(BOARD_SPECS).map((spec) => ({ value: spec.id, text: spec.label })), 'Players')),
         h('fieldset', { class: 'field' },
           h('legend', {}, 'Mode ', customChip),
-          segmented('mode', MODE_CHOICES.map((id) => ({ value: id, text: MODES[id].label })), 'Mode'),
+          segmented('mode', MODE_CHOICES.map((id) => ({ value: id, text: MODES[id].label, art: MODE_ART[id] })), 'Mode'),
           modeHint)),
       h('section', { class: 'panel', 'aria-labelledby': 'rules-title' },
         h('h2', { class: 'panel__title', id: 'rules-title', text: 'Fair-play rules' }),

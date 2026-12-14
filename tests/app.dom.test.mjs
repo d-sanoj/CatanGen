@@ -517,3 +517,21 @@ test('every file the page and app manifest point to is in the site', () => {
   assert.deepEqual(missing, []);
   assert.ok(manifest.icons.some((icon) => icon.sizes === '512x512' && icon.purpose === 'maskable'));
 });
+
+test('every sheep picture the code and styles ask for is in the site and kept small', async () => {
+  const { ALL_ART, artSrc } = await import('../src/config/art.js');
+  const wanted = new Set(ALL_ART.map(artSrc));
+  const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+  for (const match of read('index.html').matchAll(/assets\/art\/[\w.-]+/g)) wanted.add(match[0]);
+  for (const sheet of fs.readdirSync(path.join(ROOT, 'src/styles'))) {
+    for (const match of read(`src/styles/${sheet}`).matchAll(/url\("\.\.\/\.\.\/(assets\/art\/[\w.-]+)"\)/g)) wanted.add(match[1]);
+  }
+  assert.ok(wanted.size > 30, `expected the full set of art, found ${wanted.size}`);
+  for (const file of wanted) {
+    const full = path.join(ROOT, file);
+    assert.ok(fs.existsSync(full), `${file} is missing`);
+    assert.ok(fs.statSync(full).size < 120_000, `${file} is larger than 120 KB`);
+  }
+  const unused = fs.readdirSync(path.join(ROOT, 'assets/art')).filter((name) => !wanted.has(`assets/art/${name}`));
+  assert.deepEqual(unused, [], 'every file in assets/art is used');
+});

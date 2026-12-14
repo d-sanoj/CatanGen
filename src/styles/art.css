@@ -1,0 +1,93 @@
+/* Where the sheep art sits. Pictures live in assets/art; see src/config/art.js. */
+
+/* A tiled field of tiny sheep behind everything, over the honey glow. */
+body {
+  background-image:
+    radial-gradient(900px 420px at 50% -8%, rgb(249 205 133 / 0.55), transparent 70%),
+    url("../../assets/art/bg-pattern.webp");
+  background-size: auto, 380px 380px;
+}
+
+/* Two clouds drifting slowly behind the header. */
+.sky { position: absolute; inset: 0 0 auto; height: 200px; overflow: hidden; pointer-events: none; z-index: -1; }
+.sky__cloud { position: absolute; height: auto; opacity: 0.9; animation: cloud-drift 38s ease-in-out infinite alternate; }
+.sky__cloud--one { top: 14px; left: 30%; width: 120px; }
+.sky__cloud--two { top: 46px; right: 8%; width: 190px; animation-duration: 52s; animation-direction: alternate-reverse; }
+@keyframes cloud-drift { to { transform: translateX(60px); } }
+body { position: relative; isolation: isolate; }
+
+.topbar__help { width: 22px; height: 22px; vertical-align: middle; margin-right: 2px; }
+
+/* A sheep reading the map, peeking over the board's top corner. */
+.board-frame { position: relative; }
+.mascot--board {
+  display: block; position: absolute; z-index: 2;
+  top: -64px; right: -26px; width: 110px; height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 0 rgb(90 50 28 / 0.18));
+  transform: rotate(8deg);
+}
+
+.board__loading { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.board__loading img { width: 120px; height: auto; animation: sheep-bob 1.2s ease-in-out infinite alternate; }
+@keyframes sheep-bob { to { transform: translateY(-8px) rotate(-3deg); } }
+
+/* Buttons and mode badges. */
+.btn__icon { width: 24px; height: 24px; object-fit: contain; }
+.btn--large .btn__icon { width: 30px; height: 30px; }
+.segmented__option span:has(.segmented__art) {
+  display: grid; justify-items: center; gap: 2px; padding-block: 6px;
+}
+.segmented__art { width: 34px; height: 34px; transition: transform 220ms var(--bounce); }
+.segmented__option input:checked + span .segmented__art { transform: scale(1.12) rotate(-4deg); }
+.segmented:has(.segmented__art) { border-radius: 20px; }
+.segmented:has(.segmented__art) .segmented__option span { border-radius: 16px; }
+
+/* Panel headings get their own little picture. */
+#setup-title { --panel-icon: url("../../assets/art/icon-settings.webp"); }
+#rules-title { --panel-icon: url("../../assets/art/badge-fair.webp"); }
+#tokens-title { --panel-icon: url("../../assets/art/icon-reveal.webp"); }
+#share-title { --panel-icon: url("../../assets/art/icon-share.webp"); }
+#stats-title { --panel-icon: url("../../assets/art/badge-tournament.webp"); }
+#costs-title { --panel-icon: url("../../assets/art/building-settlement.webp"); }
+.panel__title::before, .costs-card__title::before { width: 30px; height: 30px; }
+.costs-card__title { display: flex; align-items: center; gap: 10px; }
+.costs-card__title::before {
+  content: ""; flex: none;
+  background: var(--panel-icon, var(--wool-puff)) center / contain no-repeat;
+}
+
+/* The sheep beside the score changes with the board. */
+.score { position: relative; }
+.score__mascot { width: 72px; height: 72px; margin-left: auto; flex: none; object-fit: contain; }
+.score[data-tone="good"] .score__mascot { animation: sheep-hop 900ms var(--bounce); }
+@keyframes sheep-hop { 40% { transform: translateY(-10px) rotate(-4deg); } }
+
+/* Picture icons in the stats and on the costs card. */
+.icon { object-fit: contain; }
+.cost__name { display: inline-flex; align-items: center; gap: 8px; }
+.cost__art { width: 40px; height: 40px; object-fit: contain; }
+
+/* A meadow along the bottom of the page, with a waving sheep. */
+.footer {
+  position: relative;
+  padding-bottom: clamp(70px, 9vw, 120px);
+  background: url("../../assets/art/footer-meadow.webp") center bottom / auto clamp(70px, 9vw, 120px) repeat-x;
+}
+.footer__sheep { display: block; width: 84px; height: auto; margin: 0 auto 6px; }
+
+@media (max-width: 1080px) {
+  .mascot--board { width: 92px; top: -44px; right: -10px; }
+}
+@media (max-width: 900px) {
+  .sky__cloud--two { display: none; }
+}
+@media (max-width: 520px) {
+  .mascot--board { width: 70px; top: -30px; right: -4px; }
+  .score__mascot { width: 56px; height: 56px; }
+  .segmented__art { width: 28px; height: 28px; }
+  .sky__cloud--one { left: 55%; width: 100px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky__cloud, .board__loading img, .score__mascot { animation: none !important; }
+}

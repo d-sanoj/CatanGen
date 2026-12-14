@@ -71,7 +71,8 @@ manifest.webmanifest
 favicon.ico             browser tab icon (16, 32 and 48 px)
 assets/                 logo (the sheep in a hex), icons/ (tab, home-screen and
                         app icons), frame/ (painted sea frame) and tiles/
-                        (resource tile art), each as WebP with a PNG fallback
+                        (resource tile art), each as WebP with a PNG fallback;
+                        art/ holds the sheep mascots, badges and icons (WebP)
 src/
   main.js               entry point
   config/               board specs, rules, modes, starter layouts, frames
@@ -137,6 +138,14 @@ The site is sheep themed: honey, cream wool and a brown outline, taken from
 the logo. The colours, rounded font stack and shapes are design tokens in
 `src/styles/tokens.css`. A panel heading can show its own small picture by
 setting `--panel-icon`, and buttons take an optional `.btn__icon`.
+
+The sheep art lives in `assets/art` as small WebP files, made from the
+ElevenLabs pictures in the project's CatanGen-assets folder. `src/config/art.js`
+says which picture goes with each button, mode, resource, building and score,
+and `src/styles/art.css` places the rest: the mascots, clouds, meadow, panel
+heading pictures and the tiled sheep background. A test checks that every
+picture the code asks for is there and that no unused file is left behind.
+The share preview image is `assets/art/social-share.jpg`.
 
 ## Deploy to Cloudflare Pages
 
