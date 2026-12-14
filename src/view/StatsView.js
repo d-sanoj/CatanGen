@@ -44,19 +44,21 @@ export class StatsView {
       spots);
 
     const mascot = artImage(SCORE_MASCOT.fair, { className: 'score__mascot', size: 72 });
-    root.replaceChildren(h('section', { class: 'panel stats', 'aria-labelledby': 'stats-title' },
-      h('h2', { class: 'panel__title', id: 'stats-title', text: 'Balance' }),
-      h('div', { class: 'score' },
-        h('div', { class: 'score__dial' }, gauge, h('div', { class: 'score__label' }, value, h('small', { text: '/100' }))),
-        h('div', { class: 'score__text' },
-          grade,
-          h('p', { class: 'score__note', text: 'Mixes resource odds, hot spots, number spread, resource clumps and harbors.' })),
-        mascot),
-      relaxed,
-      covered,
-      details,
-      h('h3', { class: 'panel__subtitle', text: 'Rule check' }),
-      checks));
+    // The score stays in view in the folded summary; the breakdown opens under it.
+    root.replaceChildren(h('details', { class: 'panel fold stats', name: 'sidebar' },
+      h('summary', { class: 'fold__summary' },
+        h('h2', { class: 'panel__title', id: 'stats-title', text: 'Balance' }),
+        h('div', { class: 'score' },
+          h('div', { class: 'score__dial' }, gauge, h('div', { class: 'score__label' }, value, h('small', { text: '/100' }))),
+          h('div', { class: 'score__text' }, grade, h('span', { class: 'score__more', text: 'Tap for the details' })),
+          mascot),
+        relaxed),
+      h('div', { class: 'fold__body' },
+        h('p', { class: 'score__note', text: 'The score mixes resource odds, hot spots, number spread, resource clumps and harbors.' }),
+        covered,
+        details,
+        h('h3', { class: 'panel__subtitle', text: 'Rule check' }),
+        checks)));
 
     this.#els = {
       dial: root.querySelector('.gauge__value'),

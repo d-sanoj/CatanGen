@@ -51,25 +51,29 @@
         <p class="brand__tagline">Fluffy, fair boards for game night</p>
       </div>
     </div>
-    <p class="topbar__hint"><img class="topbar__help" src="assets/art/icon-help.webp" alt="" width="22" height="22"> Shortcuts: <kbd>G</kbd> new board · <kbd>N</kbd> numbers · <kbd>T</kbd> resources · <kbd>R</kbd> flip all</p>
+    <div class="topbar__tools">
+      <p class="topbar__hint"><img class="topbar__help" src="assets/art/icon-help.webp" alt="" width="22" height="22"> Shortcuts: <kbd>G</kbd> new board · <kbd>N</kbd> numbers · <kbd>T</kbd> resources · <kbd>R</kbd> flip all</p>
+      <button id="costs-open" class="btn btn--wood btn--small" type="button" aria-haspopup="dialog" aria-controls="costs" aria-expanded="false"><img class="btn__icon" src="assets/art/building-settlement.webp" alt="" width="24" height="24"> Building costs</button>
+    </div>
   </header>
 
   <main class="layout">
     <section class="stage" aria-label="Game board">
-      <div class="board-frame">
-        <img class="mascot mascot--board" src="assets/art/mascot-map.webp" alt="" width="244" height="320">
-        <div id="board" class="board">
-          <p class="board__loading"><img src="assets/art/mascot-dice.webp" alt="" width="305" height="320"> Rounding up the sheep…</p>
+      <div class="board-area">
+        <div class="board-frame">
+          <img class="mascot mascot--board" src="assets/art/mascot-map.webp" alt="" width="244" height="320">
+          <div id="board" class="board">
+            <p class="board__loading"><img src="assets/art/mascot-dice.webp" alt="" width="305" height="320"> Rounding up the sheep…</p>
+          </div>
         </div>
       </div>
       <div id="actions" class="action-bar" role="toolbar" aria-label="Board actions"></div>
       <p id="print-summary" class="print-summary"></p>
-      <div id="costs" class="costs" hidden></div>
     </section>
 
     <aside class="sidebar" aria-label="Settings and balance">
-      <div id="controls" class="controls"></div>
       <div id="stats"></div>
+      <div id="controls" class="controls"></div>
     </aside>
   </main>
 
@@ -77,6 +81,8 @@
     <img class="footer__sheep" src="assets/art/mascot-wave.webp" alt="" width="260" height="320" loading="lazy">
     <p>CatanGen is a free, fan-made tool. It is not affiliated with, endorsed by or sponsored by Catan GmbH or CATAN Studio. CATAN is a trademark of Catan GmbH. All artwork here is original.</p>
   </footer>
+
+  <dialog id="costs" class="costs" aria-labelledby="costs-title"></dialog>
 
   <div id="toasts" class="toasts"></div>
 

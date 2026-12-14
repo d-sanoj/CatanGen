@@ -10,6 +10,7 @@ import { createHarbor } from './components/harbor.js';
 import { HEX_RADIUS, hexPoints, toBoard } from './components/geometry.js';
 import { tileDefsMarkup } from './components/tileArt.js';
 import { createToken } from './components/token.js';
+import { playDeal } from './components/dealAnimation.js';
 
 const STAGGER_MS = 65;
 const FLIP_MS = 340;
@@ -48,6 +49,9 @@ function frameBox(frame) {
 const frameShadow = () => s('filter', { id: 'cg-frame-shadow', x: '-4%', y: '-4%', width: '108%', height: '112%' },
   s('feDropShadow', { dx: 0, dy: 6, stdDeviation: 7, 'flood-color': '#0b2236', 'flood-opacity': 0.45 }));
 
+const prefersReducedMotion = (node) =>
+  Boolean(node.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
 const TEXT_STYLE = 'text { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; }';
 
 export class BoardView extends Emitter {
@@ -57,6 +61,8 @@ export class BoardView extends Emitter {
   #tokens = new Map();
   #hidden = new Set();
   #staggerTimer = 0;
+  #dealNext = null;
+  #deal = null;
 
   constructor(root) {
     super();
@@ -79,10 +85,24 @@ export class BoardView extends Emitter {
     this.#syncTokens(board, hidden, hideMode, rebuilt);
   }
 
+  /**
+   * Runs `change` and, if it builds a new board, plays the deal animation for it.
+   * @param {'board'|'numbers'|'terrain'} kind
+   */
+  dealing(kind, change) {
+    this.#dealNext = kind;
+    try {
+      change();
+    } finally {
+      this.#dealNext = null;
+    }
+  }
+
   /** A standalone copy of the board as currently shown, for PNG export. */
   snapshot() {
     if (!this.#svg) return null;
     const clone = this.#svg.cloneNode(true);
+    clone.querySelectorAll('.deal-ghost').forEach((node) => node.remove());
     const hidePips = this.#svg.classList.contains('hide-pips');
     clone.querySelectorAll('[style], [tabindex], [role], [aria-label]').forEach((node) => {
       ['style', 'tabindex', 'role', 'aria-label'].forEach((attr) => node.removeAttribute(attr));
@@ -112,6 +132,8 @@ export class BoardView extends Emitter {
     }
     const [x, y, width, height] = box;
     const viewBox = `${x} ${y} ${width} ${height}`;
+    // Lets the page size the frame to the board's shape (see .board-frame in layout.css).
+    (this.#root.closest('.board-frame') ?? this.#root).style.setProperty('--board-aspect', (width / height).toFixed(4));
 
     const svg = s('svg', {
       class: 'board-svg no-anim',
@@ -150,8 +172,11 @@ export class BoardView extends Emitter {
       transform: `translate(${toBoard(grid.cells[i].x)} ${toBoard(grid.cells[i].y) - 4})`,
     }))));
 
+    const oldSvg = this.#svg;
     this.#root.replaceChildren(svg);
     this.#svg = svg;
+    this.#deal?.cancel();
+    this.#deal = this.#dealNext && oldSvg ? playDeal(svg, oldSvg, this.#dealNext, { reducedMotion: prefersReducedMotion(this.#root) }) : null;
     this.#board = board;
     this.#hidden = new Set(hidden);
     requestAnimationFrame(() => requestAnimationFrame(() => svg.classList.remove('no-anim')));

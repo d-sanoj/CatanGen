@@ -1,4 +1,4 @@
-/* Paper: just the board, its details and (if shown) the costs card. */
+/* Paper: just the board and its details. */
 @media print {
   @page { margin: 12mm; }
   body { background: #fff; color: #000; }
@@ -6,7 +6,10 @@
   .topbar { padding: 0 0 8px; color: #000; }
   .brand__name { text-shadow: none; }
   .brand__logo { width: 44px; height: 44px; filter: none; animation: none; }
-  .panel__title::before, .costs-card__title::before { display: none; }
+  .panel__title::before { display: none; }
+  .topbar__tools, .costs { display: none !important; }
+  html, body { height: auto !important; overflow: visible !important; }
+  .board-area, .board-frame { width: auto !important; display: block; }
   .sky, .mascot, .footer__sheep, .topbar__help { display: none !important; }
   body { background: #fff !important; }
   .footer { background: none; padding-bottom: 0; }
@@ -16,7 +19,6 @@
   .board { background: none; box-shadow: none; }
   .board-svg { max-height: 190mm; }
   .print-summary { display: block; margin: 6px 0 0; text-align: center; font-family: var(--font-display); }
-  .costs-card { box-shadow: none; break-inside: avoid; margin-top: 8px; }
   .footer { color: #444; padding: 8px 0 0; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

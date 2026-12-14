@@ -41,10 +41,6 @@ export class SettingsController {
     this.#change({ showPips });
   }
 
-  setShowCosts(showCosts) {
-    this.#change({ showCosts });
-  }
-
   /** Restores settings from a link or storage without touching the board. */
   restore(patch) {
     this.#change(patch);

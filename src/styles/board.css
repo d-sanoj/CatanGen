@@ -30,6 +30,11 @@
 .token.is-interactive:hover .token__back { filter: brightness(1.18); }
 
 .is-hide-mode .token.is-interactive .token__mark { animation: token-pulse 2.4s ease-in-out infinite; }
+
+/* Deal the deck: the pile and the sheep hooves are only for show. */
+.deal-ghost, .deal-hands { pointer-events: none; }
+.is-dealing .token { pointer-events: none; }
+.deal-hand { filter: drop-shadow(0 3px 2px rgba(58, 34, 19, 0.25)); }
 @keyframes token-pulse { 50% { opacity: 0.55; } }
 
 .hide-pips .token__pips { opacity: 0; }

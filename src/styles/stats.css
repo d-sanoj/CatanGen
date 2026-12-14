@@ -1,4 +1,4 @@
-/* Balance panel and the building costs card. */
+/* Balance panel and the building costs pop-up. */
 .score { display: flex; align-items: center; gap: 14px; }
 .score__dial { position: relative; width: 88px; height: 88px; flex: none; }
 .gauge { width: 100%; height: 100%; transform: rotate(-90deg); }
@@ -17,7 +17,14 @@
 .score__value { font: 700 1.7rem/1 var(--font-display); color: var(--wood-900); }
 .score__label small { font-size: 0.7rem; color: var(--ink-soft); }
 .score__grade { font: 700 1.25rem/1.2 var(--font-display); color: var(--wood-900); }
-.score__note { margin: 4px 0 0; font-size: 0.8rem; color: var(--ink-soft); }
+.score__note { margin: 0 0 4px; font-size: 0.8rem; color: var(--ink-soft); }
+.stats .fold__summary .score { margin-top: 10px; gap: 12px; }
+.stats .fold__summary .score__dial { width: 68px; height: 68px; }
+.stats .fold__summary .score__value { font-size: 1.4rem; }
+.score__text { display: grid; gap: 2px; }
+.score__more { font-size: 0.78rem; font-weight: 700; color: var(--honey-dark); }
+.stats[open] .score__more { visibility: hidden; }
+.stats .fold__summary .notice { margin: 10px 0 0; }
 
 .production { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
 .production__row {
@@ -56,27 +63,46 @@
 .check[data-ok="false"] .check__mark { color: var(--red); }
 .check__state { color: var(--ink-soft); font-size: 0.78rem; }
 
-/* Building costs ------------------------------------------------------- */
-.costs-card {
-  padding: 14px 18px;
-  border-radius: var(--radius);
+/* Building costs pop-up ------------------------------------------------- */
+.costs {
+  width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
+  margin: auto; padding: 16px 18px 18px;
+  border-radius: var(--radius); border: var(--outline);
   background: linear-gradient(180deg, var(--wool), var(--wool-2));
-  border: var(--outline);
-  box-shadow: var(--shadow-small);
+  box-shadow: 0 6px 0 rgb(90 50 28 / 0.25), var(--shadow);
+  color: var(--ink);
 }
-.costs-card__title { font-size: 1.1rem; color: var(--bark); margin-bottom: 8px; }
-.costs-card__list {
-  list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 18px;
+.costs[open] { animation: costs-pop 260ms var(--bounce); }
+@keyframes costs-pop { from { transform: scale(0.92) translateY(8px); opacity: 0; } }
+.costs::backdrop { background: rgb(90 50 28 / 0.28); backdrop-filter: blur(2px); }
+.costs__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.costs__title { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; color: var(--bark); }
+.costs__close {
+  width: 36px; height: 36px; border-radius: 50%; border: var(--outline);
+  background: #fff; color: var(--bark); font: 800 1.3rem/1 var(--font-ui); cursor: pointer;
 }
+.costs__close:hover { background: var(--peach); }
+.costs__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .cost {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 6px 0; border-bottom: 2px dotted rgb(90 50 28 / 0.22);
+  display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 10px;
+  padding: 10px; border-radius: var(--radius-small);
+  background: #fff; border: 2px solid rgb(90 50 28 / 0.18);
 }
-.cost__name { font-weight: 700; font-family: var(--font-display); }
-.cost__points { margin-left: 6px; font: 700 0.7rem var(--font-ui); color: var(--wood-500); }
-.cost__price { display: inline-flex; gap: 2px; }
-.cost__price .icon { width: 24px; height: 24px; }
+.cost__art { width: 56px; height: 56px; object-fit: contain; }
+.cost__body { min-width: 0; }
+.cost__name { margin: 0 0 6px; font: 700 0.95rem/1.15 var(--font-display); color: var(--bark); }
+.cost__points {
+  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+  background: var(--honey-light); font: 800 0.68rem/1.5 var(--font-ui); color: var(--bark); vertical-align: 2px;
+}
+.cost__price { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 0; }
+.cost__item { display: inline-flex; align-items: center; gap: 1px; }
+.cost__item .icon { width: 26px; height: 26px; }
+.cost__count { font: 800 0.8rem var(--font-ui); color: var(--bark-soft); }
+
+@media (max-width: 420px) {
+  .costs__list { grid-template-columns: 1fr; }
+}
 
 @media (max-width: 380px) {
   .production__row { grid-template-columns: 22px 48px 1fr 48px; }

@@ -66,7 +66,7 @@ export class AppController {
       actions: new ActionBarView($('actions')),
       controls: new ControlsView($('controls')),
       stats: new StatsView($('stats')),
-      costs: new CostsCardView($('costs')),
+      costs: new CostsCardView($('costs'), $('costs-open')),
       print: new PrintSummaryView($('print-summary')),
       toast,
     };
@@ -96,15 +96,14 @@ export class AppController {
     controls.on('rule', ({ id, value }) => this.#settings.setRule(id, value));
     controls.on('hideNumbers', (value) => this.#settings.setHideNumbers(value));
     controls.on('showPips', (value) => this.#settings.setShowPips(value));
-    controls.on('showCosts', (value) => this.#settings.setShowCosts(value));
     controls.on('seed', (text) => this.#share.useSeed(text));
   }
 
   #runAction(action) {
     const handlers = {
-      generate: () => this.#board.generate(),
-      'reshuffle-numbers': () => this.#board.reshuffle('numbers'),
-      'reshuffle-terrain': () => this.#board.reshuffle('terrain'),
+      generate: () => this.#views.board.dealing('board', () => this.#board.generate()),
+      'reshuffle-numbers': () => this.#views.board.dealing('numbers', () => this.#board.reshuffle('numbers')),
+      'reshuffle-terrain': () => this.#views.board.dealing('terrain', () => this.#board.reshuffle('terrain')),
       'reveal-next': () => this.#board.revealNext(),
       'reveal-all': () => this.#board.revealAll(),
       'hide-all': () => this.#settings.setHideNumbers(true),
@@ -174,7 +173,6 @@ export class AppController {
     views.actions.render({ fixedLayout });
     views.controls.render({ settings, seed, hiddenCount: hidden.length, tokenCount: board.tokenIndices().length });
     views.stats.render({ analysis, numbersHidden: hidden.length > 0, relaxed, settings, fixedLayout });
-    views.costs.render({ visible: settings.showCosts });
     views.print.render({ settings, seed, analysis });
   }
 

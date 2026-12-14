@@ -19,6 +19,11 @@ const toggle = ({ name, label, help }) => h('label', { class: 'switch' },
   h('span', { class: 'switch__track', 'aria-hidden': 'true' }),
   h('span', { class: 'switch__text' }, h('strong', { text: label }), help ? h('small', { text: help }) : null));
 
+/** A sidebar section that folds open and shut; sections sharing a name open one at a time. */
+export const fold = ({ id, title, open = false }, ...body) => h('details', { class: 'panel fold', name: 'sidebar', open },
+  h('summary', { class: 'fold__summary' }, h('h2', { class: 'panel__title', id, text: title })),
+  h('div', { class: 'fold__body' }, ...body));
+
 const button = (action, text, { variant = 'wood', title } = {}) =>
   h('button', { type: 'button', class: `btn btn--${variant}`, 'data-action': action, title },
     ACTION_ART[action] ? artImage(ACTION_ART[action], { className: 'btn__icon' }) : null, text);
@@ -65,8 +70,7 @@ export class ControlsView extends Emitter {
       h('button', { type: 'submit', class: 'btn btn--wood', text: 'Build' }));
 
     this.#root.replaceChildren(
-      h('section', { class: 'panel', 'aria-labelledby': 'setup-title' },
-        h('h2', { class: 'panel__title', id: 'setup-title', text: 'Board setup' }),
+      fold({ id: 'setup-title', title: 'Board setup', open: true },
         h('fieldset', { class: 'field' },
           h('legend', { text: 'Players' }),
           segmented('players', Object.values(BOARD_SPECS).map((spec) => ({ value: spec.id, text: spec.label })), 'Players')),
@@ -74,13 +78,11 @@ export class ControlsView extends Emitter {
           h('legend', {}, 'Mode ', customChip),
           segmented('mode', MODE_CHOICES.map((id) => ({ value: id, text: MODES[id].label, art: MODE_ART[id] })), 'Mode'),
           modeHint)),
-      h('section', { class: 'panel', 'aria-labelledby': 'rules-title' },
-        h('h2', { class: 'panel__title', id: 'rules-title', text: 'Fair-play rules' }),
+      fold({ id: 'rules-title', title: 'Fair-play rules' },
         h('p', { class: 'panel__lead', text: 'Switch any rule on or off. The board rebuilds with the same seed.' }),
         h('div', { class: 'switch-list' }, RULES.map((rule) => toggle({ name: `rule:${rule.id}`, label: rule.label, help: rule.help }))),
         beginnerNote),
-      h('section', { class: 'panel', 'aria-labelledby': 'tokens-title' },
-        h('h2', { class: 'panel__title', id: 'tokens-title', text: 'Number tokens' }),
+      fold({ id: 'tokens-title', title: 'Number tokens' },
         h('div', { class: 'switch-list' },
           toggle({ name: 'hideNumbers', label: 'Hide numbers', help: 'Tokens start face down. Tap one to flip it.' }),
           toggle({ name: 'showPips', label: 'Show probability dots', help: 'More dots means the number is rolled more often.' })),
@@ -88,16 +90,13 @@ export class ControlsView extends Emitter {
           button('reveal-next', 'Flip one', { title: 'Flip a random hidden token' }),
           button('reveal-all', 'Flip all', { title: 'Flip every token (R)' }),
           button('hide-all', 'Hide all'))),
-      h('section', { class: 'panel', 'aria-labelledby': 'share-title' },
-        h('h2', { class: 'panel__title', id: 'share-title', text: 'Seed and sharing' }),
+      fold({ id: 'share-title', title: 'Seed and sharing' },
         h('p', { class: 'panel__lead', text: 'The same seed and rules always build the same board.' }),
         seedForm,
         h('div', { class: 'btn-row' },
           button('share', 'Copy link'),
           button('export', 'Save PNG'),
-          button('print', 'Print')),
-        h('div', { class: 'switch-list' },
-          toggle({ name: 'showCosts', label: 'Show building costs', help: 'A reference card under the board.' }))),
+          button('print', 'Print'))),
     );
 
     this.#els = {
@@ -106,7 +105,6 @@ export class ControlsView extends Emitter {
       rules: Object.fromEntries(RULES.map((rule) => [rule.id, this.#root.querySelector(`input[name="rule:${rule.id}"]`)])),
       hideNumbers: this.#root.querySelector('input[name="hideNumbers"]'),
       showPips: this.#root.querySelector('input[name="showPips"]'),
-      showCosts: this.#root.querySelector('input[name="showCosts"]'),
       revealNext: this.#root.querySelector('[data-action="reveal-next"]'),
       revealAll: this.#root.querySelector('[data-action="reveal-all"]'),
       hideAll: this.#root.querySelector('[data-action="hide-all"]'),
@@ -123,7 +121,7 @@ export class ControlsView extends Emitter {
     if (name === 'players') this.emit('players', value);
     else if (name === 'mode') this.emit('mode', value);
     else if (name?.startsWith('rule:')) this.emit('rule', { id: name.slice(5), value: checked });
-    else if (name === 'hideNumbers' || name === 'showPips' || name === 'showCosts') this.emit(name, checked);
+    else if (name === 'hideNumbers' || name === 'showPips') this.emit(name, checked);
   }
 
   /**
@@ -143,7 +141,6 @@ export class ControlsView extends Emitter {
     els.beginnerNote.hidden = !fixed;
     els.hideNumbers.checked = settings.hideNumbers;
     els.showPips.checked = settings.showPips;
-    els.showCosts.checked = settings.showCosts;
     els.revealNext.disabled = hiddenCount === 0;
     els.revealAll.disabled = hiddenCount === 0;
     els.hideAll.disabled = hiddenCount === tokenCount;

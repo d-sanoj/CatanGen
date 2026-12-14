@@ -374,15 +374,103 @@ pageTest('Print opens the print dialog and fills the print summary', async () =>
   } finally { page.close(); }
 });
 
-pageTest('the building costs card shows and hides', async () => {
+pageTest('new board and both reshuffles play the deal-the-deck animation', async () => {
   const page = await openPage();
   try {
-    assert.equal(page.$('#costs').hidden, true);
-    page.set('input[name="showCosts"]', true);
-    assert.equal(page.$('#costs').hidden, false);
+    const { win } = page;
+    let calls = [];
+    win.Element.prototype.animate = function animate(keyframes, options) {
+      const offsets = keyframes.map((k) => k.offset).filter((o) => o !== undefined);
+      // Real browsers throw on offsets that go backwards or leave 0..1.
+      assert.ok(offsets.every((o, i) => o >= 0 && o <= 1 && (i === 0 || o >= offsets[i - 1])), 'keyframe offsets run forwards');
+      calls.push({ el: this, keyframes, options });
+      return { cancel() {} };
+    };
+    const tilesIn = () => calls.filter((c) => c.el.matches('.tiles .tile') && c.keyframes[0].opacity === 0);
+    const tokensIn = () => calls.filter((c) => c.el.matches('.tokens .token'));
+    const hoofMoves = () => calls.filter((c) => c.el.matches('.deal-hand'));
+
+    page.click('[data-action="generate"]');
+    assert.equal(tilesIn().length, 19, 'every new tile deals out of the pile');
+    assert.equal(calls.filter((c) => c.el.closest('.deal-ghost')).length, 19 + 18 + 1, 'old tiles gather, old numbers and robber shrink');
+    assert.equal(tokensIn().length, 18, 'numbers pop in after the deal');
+    const last = calls.find((c) => c.el.matches('.tiles .tile')).keyframes.at(-1).transform;
+    assert.match(last, /scale\(1\)$/, 'tiles land at full size');
+    assert.ok(page.$('.board-svg .deal-ghost'), 'the pile of old tiles shows first');
+    assert.ok(page.$('.board-svg').classList.contains('is-dealing'));
+    assert.equal(page.$$('.board-svg .deal-hands .deal-hand').length, 2, 'two sheep hooves deal the tiles');
+    assert.equal(hoofMoves().length, 2);
+    assert.ok(hoofMoves().find((c) => c.el.matches('.deal-hand--tap')).keyframes.length > 19 * 2 + 18 * 2, 'the hoof flicks every tile and taps every number');
+    await page.wait(3200);
+    assert.equal(page.$('.board-svg .deal-ghost'), null, 'the old pile is cleared after the deal');
+    assert.equal(page.$('.board-svg .deal-hands'), null, 'the hooves leave after the deal');
+    assert.ok(!page.$('.board-svg').classList.contains('is-dealing'));
+
+    calls = [];
+    const terrainsBefore = [...page.state.board.terrains];
+    page.click('[data-action="reshuffle-numbers"]');
+    assert.equal(tilesIn().length, 0, 'tiles stay put when only numbers shuffle');
+    assert.equal(tokensIn().filter((c) => /scale\(0\)$/.test(c.keyframes[0].transform)).length, 18, 'a hoof places every number');
+    assert.equal(page.$$('.board-svg .deal-hands .deal-hand').length, 1, 'one hoof places the numbers');
+    assert.deepEqual([...page.state.board.terrains], terrainsBefore);
+
+    calls = [];
+    page.click('[data-action="reshuffle-terrain"]');
+    assert.equal(tilesIn().length, 19, 'tiles deal when resources shuffle');
+
+    calls = [];
+    page.set('input[name="showPips"]', false);
+    page.set('input[name="players"][value="extended"]');
+    assert.equal(tilesIn().length, 0, 'other changes rebuild without the deal');
+
+    calls = [];
+    win.matchMedia = (query) => ({ matches: query.includes('reduce'), addEventListener() {}, removeEventListener() {} });
+    page.click('[data-action="generate"]');
+    assert.deepEqual(calls.map((c) => c.el.tagName.toLowerCase()), ['svg'], 'reduced motion: one quick fade');
+    assert.equal(page.$('.board-svg .deal-ghost'), null);
+    assert.equal(page.$('.board-svg .deal-hands'), null, 'reduced motion: no hooves');
+    assert.deepEqual(page.errors, []);
+  } finally { page.close(); }
+});
+
+pageTest('the building costs pop-up opens from the top bar and closes', async () => {
+  const page = await openPage();
+  try {
+    const dialog = page.$('#costs');
+    const opener = page.$('#costs-open');
+    assert.equal(dialog.tagName, 'DIALOG');
+    assert.equal(dialog.hasAttribute('open'), false);
     assert.equal(page.$$('#costs .cost').length, 4);
-    page.set('input[name="showCosts"]', false);
-    assert.equal(page.$('#costs').hidden, true);
+    const city = [...page.$$('#costs .cost')].find((li) => li.textContent.includes('City'));
+    assert.equal(city.querySelector('.cost__price').getAttribute('aria-label'), '2 Grain, 3 Ore');
+    assert.deepEqual([...city.querySelectorAll('.cost__count')].map((n) => n.textContent), ['×2', '×3']);
+    opener.click();
+    assert.equal(dialog.hasAttribute('open'), true);
+    assert.equal(opener.getAttribute('aria-expanded'), 'true');
+    page.click('.costs__close');
+    assert.equal(dialog.hasAttribute('open'), false);
+    assert.equal(opener.getAttribute('aria-expanded'), 'false');
+    assert.equal(page.$('input[name="showCosts"]'), null, 'the old switch is gone');
+    assert.deepEqual(page.errors, []);
+  } finally { page.close(); }
+});
+
+pageTest('the sidebar folds into sections that open one at a time', async () => {
+  const page = await openPage();
+  try {
+    const folds = [...page.$$('.sidebar details.fold')];
+    assert.deepEqual(folds.map((d) => d.querySelector('h2').textContent),
+      ['Balance', 'Board setup', 'Fair-play rules', 'Number tokens', 'Seed and sharing']);
+    assert.ok(folds.every((d) => d.getAttribute('name') === 'sidebar'), 'one accordion group');
+    assert.deepEqual(folds.filter((d) => d.open).map((d) => d.querySelector('h2').textContent), ['Board setup']);
+    const summary = folds[0].querySelector('summary');
+    assert.match(summary.querySelector('.score__value').textContent, /^\d+$/, 'the score shows while folded');
+    // Controls inside folded panels still work.
+    page.set('input[name="rule:noAdjacentSameNumbers"]', false);
+    assert.equal(page.state.settings.rules.noAdjacentSameNumbers, false);
+    // The board tells the frame its shape so the page can fit it to the window.
+    const aspect = Number(page.$('.board-frame').style.getPropertyValue('--board-aspect'));
+    assert.ok(aspect > 1 && aspect < 1.3, `board aspect ${aspect}`);
   } finally { page.close(); }
 });
 
@@ -394,7 +482,6 @@ pageTest('settings and the board are kept for the next visit', async () => {
     page.set('input[name="players"][value="extended"]');
     page.set('input[name="mode"][value="tournament"]');
     page.set('input[name="showPips"]', false);
-    page.set('input[name="showCosts"]', true);
     page.set('input[name="hideNumbers"]', true);
     page.click('[data-action="reveal-next"]');
     json = JSON.stringify(page.state.board.toJSON());
@@ -409,11 +496,9 @@ pageTest('settings and the board are kept for the next visit', async () => {
     assert.equal(settings.specId, 'extended');
     assert.equal(settings.mode, 'tournament');
     assert.equal(settings.showPips, false);
-    assert.equal(settings.showCosts, true);
     assert.equal(settings.hideNumbers, true);
     assert.equal(JSON.stringify(back.state.board.toJSON()), json, 'same board');
     assert.equal(back.hiddenTokens().length, back.tokens().length - 1, 'the one flipped token stays flipped');
-    assert.equal(back.$('#costs').hidden, false);
     assert.deepEqual(back.errors, []);
   } finally { back.close(); }
 

@@ -11,7 +11,6 @@ export const DEFAULT_SETTINGS = Object.freeze({
   rules: MODES.fair.rules,
   hideNumbers: false,
   showPips: true,
-  showCosts: false,
 });
 
 const bool = (value, fallback) => (typeof value === 'boolean' ? value : fallback);
@@ -38,7 +37,6 @@ export function sanitizeSettings(input, base = DEFAULT_SETTINGS) {
     rules,
     hideNumbers: bool(source.hideNumbers, base.hideNumbers),
     showPips: bool(source.showPips, base.showPips),
-    showCosts: bool(source.showCosts, base.showCosts),
   });
 }
 

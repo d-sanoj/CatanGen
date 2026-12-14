@@ -50,9 +50,8 @@ body { position: relative; isolation: isolate; }
 #share-title { --panel-icon: url("../../assets/art/icon-share.webp"); }
 #stats-title { --panel-icon: url("../../assets/art/badge-tournament.webp"); }
 #costs-title { --panel-icon: url("../../assets/art/building-settlement.webp"); }
-.panel__title::before, .costs-card__title::before { width: 30px; height: 30px; }
-.costs-card__title { display: flex; align-items: center; gap: 10px; }
-.costs-card__title::before {
+.panel__title::before, .costs__title::before { width: 30px; height: 30px; }
+.costs__title::before {
   content: ""; flex: none;
   background: var(--panel-icon, var(--wool-puff)) center / contain no-repeat;
 }
@@ -63,10 +62,8 @@ body { position: relative; isolation: isolate; }
 .score[data-tone="good"] .score__mascot { animation: sheep-hop 900ms var(--bounce); }
 @keyframes sheep-hop { 40% { transform: translateY(-10px) rotate(-4deg); } }
 
-/* Picture icons in the stats and on the costs card. */
+/* Picture icons in the stats and on the costs pop-up. */
 .icon { object-fit: contain; }
-.cost__name { display: inline-flex; align-items: center; gap: 8px; }
-.cost__art { width: 40px; height: 40px; object-fit: contain; }
 
 /* A meadow along the bottom of the page, with a waving sheep. */
 .footer {
@@ -75,6 +72,14 @@ body { position: relative; isolation: isolate; }
   background: url("../../assets/art/footer-meadow.webp") center bottom / auto clamp(70px, 9vw, 120px) repeat-x;
 }
 .footer__sheep { display: block; width: 84px; height: auto; margin: 0 auto 6px; }
+
+/* Fit-to-window desktop: a slim meadow strip and a smaller map sheep. */
+@media screen and (min-width: 901px) and (min-height: 600px) {
+  .footer { padding-bottom: 30px; background-size: auto 40px; }
+  .footer__sheep { display: none; }
+  .mascot--board { width: 92px; top: -42px; right: -18px; }
+  .sky { height: 120px; }
+}
 
 @media (max-width: 1080px) {
   .mascot--board { width: 92px; top: -44px; right: -10px; }
