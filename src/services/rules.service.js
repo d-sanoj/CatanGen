@@ -5,8 +5,8 @@
 import {
   BALANCE_TOLERANCE, DESERT, GENERIC_HARBOR, HOT_SPOT_CAP, RESOURCE_TERRAINS,
   isRareNumber, isRedNumber, pipsOf,
-} from '../config/constants.js';
-import { RULE_IDS } from '../config/rules.js';
+} from '../config/constants.js?v=202612142030';
+import { RULE_IDS } from '../config/rules.js?v=202612142030';
 
 const boundsCache = new Map();
 

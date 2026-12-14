@@ -171,6 +171,20 @@ npx wrangler pages deploy . --project-name catangen
 The `_headers` file sets a strict content security policy and caching
 rules. Pages picks it up by itself.
 
+Every script and style address carries a version (`?v=…`), so a browser that
+still holds older files never mixes them with new ones. Before you deploy a
+change, stamp a new version and commit the files it touches:
+
+```bash
+node scripts/version.mjs           # new version on every address
+node scripts/version.mjs --check   # confirm nothing was missed
+```
+
+The same script lists every module in `index.html` as a `modulepreload`, so
+the browser fetches all the code at once and the first board draws straight
+away. `npm test` fails if an address lacks the version or a module is missing
+from that list.
+
 ## Disclaimer
 
 CatanGen is a free, fan-made tool. It is not affiliated with, endorsed by or

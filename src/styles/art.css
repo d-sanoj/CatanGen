@@ -27,9 +27,6 @@ body { position: relative; isolation: isolate; }
   transform: rotate(8deg);
 }
 
-.board__loading { display: grid; justify-items: center; gap: 8px; text-align: center; }
-.board__loading img { width: 120px; height: auto; animation: sheep-bob 1.2s ease-in-out infinite alternate; }
-@keyframes sheep-bob { to { transform: translateY(-8px) rotate(-3deg); } }
 
 /* Buttons and mode badges. */
 .btn__icon { width: 24px; height: 24px; object-fit: contain; }
@@ -100,5 +97,5 @@ body { position: relative; isolation: isolate; }
   .sky__cloud--one { left: 55%; width: 100px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sky__cloud, .board__loading img, .score__mascot { animation: none !important; }
+  .sky__cloud, .score__mascot { animation: none !important; }
 }

@@ -788,7 +788,7 @@ test('every file the page and app manifest point to is in the site', () => {
   const refs = [...html.matchAll(/(?:href|src|srcset)="([^"#:]+)"/g)].map((m) => m[1]);
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
   refs.push(...manifest.icons.map((icon) => icon.src));
-  const missing = refs.filter((ref) => !fs.existsSync(path.join(ROOT, ref)));
+  const missing = refs.filter((ref) => !fs.existsSync(path.join(ROOT, ref.split('?')[0])));
   assert.deepEqual(missing, []);
   assert.ok(manifest.icons.some((icon) => icon.sizes === '512x512' && icon.purpose === 'maskable'));
 });
@@ -815,7 +815,8 @@ pageTest('a failing animation never blocks the board, and problems show on the p
   const page = await openPage();
   try {
     const { win } = page;
-    const { watchForProblems, BUILD } = await import('../src/utils/problems.js');
+    const { VERSION } = await import('../src/version.js');
+    const { watchForProblems, BUILD } = await import(`../src/utils/problems.js?v=${VERSION}`);
     watchForProblems(win);
     assert.equal(page.doc.documentElement.dataset.build, BUILD, 'the page notes which code is running');
     assert.equal(page.$('.footer__build'), null, 'no build label on the page');
@@ -834,7 +835,7 @@ pageTest('a failing animation never blocks the board, and problems show on the p
 test('the page entry point loads the app and the problem reporter', () => {
   const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /<script type="module" src="src\/main\.js"><\/script>/);
-  assert.match(main, /from '\.\/controller\/AppController\.js'/);
+  assert.match(html, /<script type="module" src="src\/main\.js\?v=\w+"><\/script>/);
+  assert.match(main, /from '\.\/controller\/AppController\.js\?v=\w+'/);
   assert.match(main, /watchForProblems\(window\)/);
 });

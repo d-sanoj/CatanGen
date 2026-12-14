@@ -32,7 +32,7 @@ test('npm start serves the newest files with the right types', async () => {
     assert.equal(page.status, 200);
     assert.match(page.headers.get('content-type'), /text\/html/);
     assert.equal(page.headers.get('cache-control'), 'no-store');
-    const script = await get('/src/view/components/dealAnimation.js');
+    const script = await get('/src/view/components/dealAnimation.js?v=1');
     assert.match(script.headers.get('content-type'), /text\/javascript/);
     assert.equal(script.headers.get('cache-control'), 'no-store');
     assert.match(await script.text(), /export function playDeal/);
@@ -40,5 +40,35 @@ test('npm start serves the newest files with the right types', async () => {
     assert.equal((await get('/nope.js')).status, 404);
   } finally {
     server.kill();
+  }
+});
+
+test('every script and style address carries the current version', async () => {
+  const { VERSION } = await import('../src/version.js');
+  const { findUnversioned, moduleGraph, listedPreloads } = await import('../scripts/version.mjs');
+  assert.match(VERSION, /^\w+$/, 'src/version.js names a version');
+  assert.deepEqual(findUnversioned(), [], `run "node scripts/version.mjs ${VERSION}" to fix these`);
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, new RegExp(`<script type="module" src="src/main\\.js\\?v=${VERSION}">`));
+  const graph = moduleGraph();
+  assert.ok(graph.length > 40, `expected the whole app, found ${graph.length} modules`);
+  assert.deepEqual(listedPreloads(), graph, 'index.html preloads exactly the modules the page runs');
+});
+
+test('the page itself is checked on every load, so it always names the newest versions', async () => {
+  const headers = await readFile(new URL('../_headers', import.meta.url), 'utf8');
+  for (const path of ['/', '/index.html']) {
+    const block = headers.split(/\n(?=\/)/).find((part) => part.split('\n')[0].trim() === path);
+    assert.ok(block, `_headers has a ${path} rule`);
+    assert.match(block, /Cache-Control:\s*no-cache/);
+  }
+});
+
+test('the page has no loading screen and fetches the first board\'s art up front', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /<div id="board" class="board"><\/div>/, 'the board starts empty, with nothing to look at before it draws');
+  assert.doesNotMatch(html, /Rounding up|board__loading/);
+  for (const art of ['frame/frame-standard', 'tiles/forest', 'tiles/hills', 'tiles/pasture', 'tiles/fields', 'tiles/mountains', 'tiles/desert']) {
+    assert.match(html, new RegExp(`rel="preload" as="image" type="image/webp" href="assets/${art}\\.webp"`));
   }
 });

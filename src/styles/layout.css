@@ -63,7 +63,6 @@
   min-height: 320px;
   overflow: hidden;
 }
-.board__loading { color: var(--wool); font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; }
 
 .sidebar { display: grid; gap: 12px; align-content: start; }
 .controls { display: grid; gap: 12px; }

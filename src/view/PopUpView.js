@@ -2,7 +2,7 @@
  * A small pop-up opened from a button in the top bar: a title, a close button and
  * a body. Opens as a modal where the browser can, and closes on the backdrop.
  */
-import { h } from '../utils/dom.js';
+import { h } from '../utils/dom.js?v=202612142030';
 
 export class PopUpView {
   #dialog;

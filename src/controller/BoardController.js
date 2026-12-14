@@ -1,13 +1,13 @@
 /**
  * Board actions: build, reshuffle parts, and flip number tokens.
  */
-import { MODES, RULE_BY_ID } from '../config/rules.js';
-import { Actions } from '../model/appState.js';
-import { isFixedLayout } from '../model/Settings.js';
-import { KEEP, generateBoard } from '../services/generator.service.js';
-import { starterBoard } from '../services/layout.service.js';
-import { randomSeed } from '../services/rng.service.js';
-import { listJoin } from '../utils/format.js';
+import { MODES, RULE_BY_ID } from '../config/rules.js?v=202612142030';
+import { Actions } from '../model/appState.js?v=202612142030';
+import { isFixedLayout } from '../model/Settings.js?v=202612142030';
+import { KEEP, generateBoard } from '../services/generator.service.js?v=202612142030';
+import { starterBoard } from '../services/layout.service.js?v=202612142030';
+import { randomSeed } from '../services/rng.service.js?v=202612142030';
+import { listJoin } from '../utils/format.js?v=202612142030';
 
 export class BoardController {
   #store;

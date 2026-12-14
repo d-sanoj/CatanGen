@@ -19,18 +19,71 @@
   <link rel="icon" href="assets/icons/favicon-16.png" type="image/png" sizes="16x16">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="src/styles/tokens.css">
-  <link rel="stylesheet" href="src/styles/base.css">
-  <link rel="stylesheet" href="src/styles/layout.css">
-  <link rel="stylesheet" href="src/styles/components.css">
-  <link rel="stylesheet" href="src/styles/board.css">
-  <link rel="stylesheet" href="src/styles/stats.css">
-  <link rel="stylesheet" href="src/styles/art.css">
-  <link rel="stylesheet" href="src/styles/print.css">
-  <link rel="modulepreload" href="src/controller/AppController.js">
-  <link rel="modulepreload" href="src/services/generator.service.js">
-  <link rel="modulepreload" href="src/view/BoardView.js">
-  <script type="module" src="src/main.js"></script>
+  <link rel="stylesheet" href="src/styles/tokens.css?v=202612142030">
+  <link rel="stylesheet" href="src/styles/base.css?v=202612142030">
+  <link rel="stylesheet" href="src/styles/layout.css?v=202612142030">
+  <link rel="stylesheet" href="src/styles/components.css?v=202612142030">
+  <link rel="stylesheet" href="src/styles/board.css?v=202612142030">
+  <link rel="stylesheet" href="src/styles/stats.css?v=202612142030">
+  <link rel="stylesheet" href="src/styles/art.css?v=202612142030">
+  <link rel="stylesheet" href="src/styles/print.css?v=202612142030">
+  <!-- The first board's art, fetched alongside the code. -->
+  <link rel="preload" as="image" type="image/webp" href="assets/frame/frame-standard.webp">
+  <link rel="preload" as="image" type="image/webp" href="assets/tiles/forest.webp">
+  <link rel="preload" as="image" type="image/webp" href="assets/tiles/hills.webp">
+  <link rel="preload" as="image" type="image/webp" href="assets/tiles/pasture.webp">
+  <link rel="preload" as="image" type="image/webp" href="assets/tiles/fields.webp">
+  <link rel="preload" as="image" type="image/webp" href="assets/tiles/mountains.webp">
+  <link rel="preload" as="image" type="image/webp" href="assets/tiles/desert.webp">
+  <!-- modules: every script the page runs, fetched at once. Written by scripts/version.mjs. -->
+  <link rel="modulepreload" href="src/config/art.js?v=202612142030">
+  <link rel="modulepreload" href="src/config/constants.js?v=202612142030">
+  <link rel="modulepreload" href="src/config/frames.js?v=202612142030">
+  <link rel="modulepreload" href="src/config/layouts.js?v=202612142030">
+  <link rel="modulepreload" href="src/config/rules.js?v=202612142030">
+  <link rel="modulepreload" href="src/controller/AppController.js?v=202612142030">
+  <link rel="modulepreload" href="src/controller/BoardController.js?v=202612142030">
+  <link rel="modulepreload" href="src/controller/SettingsController.js?v=202612142030">
+  <link rel="modulepreload" href="src/controller/ShareController.js?v=202612142030">
+  <link rel="modulepreload" href="src/middleware/persistState.js?v=202612142030">
+  <link rel="modulepreload" href="src/middleware/syncUrl.js?v=202612142030">
+  <link rel="modulepreload" href="src/middleware/validateSettings.js?v=202612142030">
+  <link rel="modulepreload" href="src/model/Board.js?v=202612142030">
+  <link rel="modulepreload" href="src/model/HexGrid.js?v=202612142030">
+  <link rel="modulepreload" href="src/model/Settings.js?v=202612142030">
+  <link rel="modulepreload" href="src/model/Store.js?v=202612142030">
+  <link rel="modulepreload" href="src/model/appState.js?v=202612142030">
+  <link rel="modulepreload" href="src/services/export.service.js?v=202612142030">
+  <link rel="modulepreload" href="src/services/fairness.service.js?v=202612142030">
+  <link rel="modulepreload" href="src/services/generator.service.js?v=202612142030">
+  <link rel="modulepreload" href="src/services/layout.service.js?v=202612142030">
+  <link rel="modulepreload" href="src/services/rng.service.js?v=202612142030">
+  <link rel="modulepreload" href="src/services/rules.service.js?v=202612142030">
+  <link rel="modulepreload" href="src/services/share.service.js?v=202612142030">
+  <link rel="modulepreload" href="src/services/solver.service.js?v=202612142030">
+  <link rel="modulepreload" href="src/services/storage.service.js?v=202612142030">
+  <link rel="modulepreload" href="src/utils/Emitter.js?v=202612142030">
+  <link rel="modulepreload" href="src/utils/dom.js?v=202612142030">
+  <link rel="modulepreload" href="src/utils/format.js?v=202612142030">
+  <link rel="modulepreload" href="src/utils/problems.js?v=202612142030">
+  <link rel="modulepreload" href="src/view/ActionBarView.js?v=202612142030">
+  <link rel="modulepreload" href="src/view/BoardView.js?v=202612142030">
+  <link rel="modulepreload" href="src/view/ControlsView.js?v=202612142030">
+  <link rel="modulepreload" href="src/view/PopUpView.js?v=202612142030">
+  <link rel="modulepreload" href="src/view/PrintSummaryView.js?v=202612142030">
+  <link rel="modulepreload" href="src/view/StatsView.js?v=202612142030">
+  <link rel="modulepreload" href="src/view/ToastView.js?v=202612142030">
+  <link rel="modulepreload" href="src/view/TopbarToolsView.js?v=202612142030">
+  <link rel="modulepreload" href="src/view/components/artImage.js?v=202612142030">
+  <link rel="modulepreload" href="src/view/components/dealAnimation.js?v=202612142030">
+  <link rel="modulepreload" href="src/view/components/dealerRig.js?v=202612142030">
+  <link rel="modulepreload" href="src/view/components/geometry.js?v=202612142030">
+  <link rel="modulepreload" href="src/view/components/harbor.js?v=202612142030">
+  <link rel="modulepreload" href="src/view/components/resourceIcons.js?v=202612142030">
+  <link rel="modulepreload" href="src/view/components/tileArt.js?v=202612142030">
+  <link rel="modulepreload" href="src/view/components/token.js?v=202612142030">
+  <!-- /modules -->
+  <script type="module" src="src/main.js?v=202612142030"></script>
 </head>
 <body>
   <a class="skip-link" href="#controls">Skip to controls</a>
@@ -61,9 +114,7 @@
       <div class="board-area">
         <div class="board-frame">
           <img class="mascot mascot--board" src="assets/art/mascot-map.webp" alt="" width="244" height="320">
-          <div id="board" class="board">
-            <p class="board__loading"><img src="assets/art/mascot-dice.webp" alt="" width="305" height="320"> Rounding up the sheep…</p>
-          </div>
+          <div id="board" class="board"></div>
         </div>
       </div>
       <div id="actions" class="action-bar" role="toolbar" aria-label="Board actions"></div>

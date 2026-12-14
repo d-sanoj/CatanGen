@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
+import { VERSION } from '../../src/version.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -63,7 +64,7 @@ export async function openPage({ hash = '', storage = null } = {}) {
   define('requestAnimationFrame', win.requestAnimationFrame.bind(win));
   define('cancelAnimationFrame', win.cancelAnimationFrame.bind(win));
 
-  const { AppController } = await import('../../src/controller/AppController.js');
+  const { AppController } = await import(`../../src/controller/AppController.js?v=${VERSION}`);
   const app = new AppController({ doc: win.document, win });
   app.init();
   const doc = win.document;

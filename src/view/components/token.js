@@ -2,8 +2,8 @@
  * A number token with two faces: the number (front) and a wooden back used while numbers are hidden.
  * The flip itself is CSS (see styles/board.css); this only builds the SVG.
  */
-import { isRedNumber, pipsOf } from '../../config/constants.js';
-import { s } from '../../utils/dom.js';
+import { isRedNumber, pipsOf } from '../../config/constants.js?v=202612142030';
+import { s } from '../../utils/dom.js?v=202612142030';
 
 const RADIUS = 31;
 const PIP_GAP = 7;

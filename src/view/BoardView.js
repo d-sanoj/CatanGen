@@ -2,16 +2,16 @@
  * Renders the board as one SVG and turns token taps into "reveal" intents.
  * Rebuilds only when the board changes; hide/reveal just toggles classes so flips animate.
  */
-import { DESERT, TERRAIN_INFO } from '../config/constants.js';
-import { BOARD_FRAMES, TILE_RIM, tileArtSrc } from '../config/frames.js';
-import { Emitter } from '../utils/Emitter.js';
-import { fromMarkup, s } from '../utils/dom.js';
-import { createHarbor } from './components/harbor.js';
-import { HEX_RADIUS, hexPoints, toBoard } from './components/geometry.js';
-import { tileDefsMarkup } from './components/tileArt.js';
-import { createToken } from './components/token.js';
-import { playDeal, playReveal } from './components/dealAnimation.js';
-import { reportProblem } from '../utils/problems.js';
+import { DESERT, TERRAIN_INFO } from '../config/constants.js?v=202612142030';
+import { BOARD_FRAMES, TILE_RIM, tileArtSrc } from '../config/frames.js?v=202612142030';
+import { Emitter } from '../utils/Emitter.js?v=202612142030';
+import { fromMarkup, s } from '../utils/dom.js?v=202612142030';
+import { createHarbor } from './components/harbor.js?v=202612142030';
+import { HEX_RADIUS, hexPoints, toBoard } from './components/geometry.js?v=202612142030';
+import { tileDefsMarkup } from './components/tileArt.js?v=202612142030';
+import { createToken } from './components/token.js?v=202612142030';
+import { playDeal, playReveal } from './components/dealAnimation.js?v=202612142030';
+import { reportProblem } from '../utils/problems.js?v=202612142030';
 
 const STAGGER_MS = 65;
 const FLIP_MS = 340;

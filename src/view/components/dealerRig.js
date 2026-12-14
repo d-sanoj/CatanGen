@@ -10,7 +10,7 @@
  * All positions are board units (a hex has radius 100, the board centre is 0, 0).
  * Points inside the pictures are in the original picture's pixels.
  */
-import { DEALER_ART, artSrc } from '../../config/art.js';
+import { DEALER_ART, artSrc } from '../../config/art.js?v=202612142030';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

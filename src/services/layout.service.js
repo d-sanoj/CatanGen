@@ -1,10 +1,10 @@
 /**
  * Fixed starter boards for Beginner mode.
  */
-import { STARTER_LAYOUTS } from '../config/layouts.js';
-import { MODES } from '../config/rules.js';
-import { Board } from '../model/Board.js';
-import { generateBoard } from './generator.service.js';
+import { STARTER_LAYOUTS } from '../config/layouts.js?v=202612142030';
+import { MODES } from '../config/rules.js?v=202612142030';
+import { Board } from '../model/Board.js?v=202612142030';
+import { generateBoard } from './generator.service.js?v=202612142030';
 
 const cache = new Map();
 

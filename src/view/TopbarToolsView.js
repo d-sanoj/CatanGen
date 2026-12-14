@@ -3,11 +3,11 @@
  * the Share pop-up with Copy link, Save PNG and Print, and the About pop-up opener.
  * User input becomes emitted intents: 'seed' with the typed text, 'action' with an action id.
  */
-import { ACTION_ART } from '../config/art.js';
-import { Emitter } from '../utils/Emitter.js';
-import { h } from '../utils/dom.js';
-import { artImage } from './components/artImage.js';
-import { PopUpView } from './PopUpView.js';
+import { ACTION_ART } from '../config/art.js?v=202612142030';
+import { Emitter } from '../utils/Emitter.js?v=202612142030';
+import { h } from '../utils/dom.js?v=202612142030';
+import { artImage } from './components/artImage.js?v=202612142030';
+import { PopUpView } from './PopUpView.js?v=202612142030';
 
 const SHARE_ITEMS = [
   { action: 'share', text: 'Copy link', help: 'A link that opens this exact board.' },

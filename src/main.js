@@ -1,6 +1,6 @@
 /** Entry point: start the app once the DOM is ready. */
-import { AppController } from './controller/AppController.js';
-import { reportProblem, watchForProblems } from './utils/problems.js';
+import { AppController } from './controller/AppController.js?v=202612142030';
+import { reportProblem, watchForProblems } from './utils/problems.js?v=202612142030';
 
 const start = () => {
   watchForProblems(window);
