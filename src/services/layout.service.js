@@ -17,7 +17,7 @@ export function starterBoard(specId) {
         specId,
         terrains: layout.tiles.map(([terrain]) => terrain),
         numbers: layout.tiles.map(([, number]) => number),
-        harbors: [...layout.harbors],
+        harbors: [], // filled in from the frame's painted harbors
       })
       : generateBoard({ specId, rules: MODES[layout.mode].rules, seed: layout.seed }).board;
     if (!board) throw new Error(`Starter layout for ${specId} is invalid`);

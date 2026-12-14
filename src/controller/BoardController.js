@@ -29,7 +29,7 @@ export class BoardController {
     this.#commit(generateBoard({ specId: settings.specId, rules: settings.rules, seed: useSeed }), useSeed);
   }
 
-  /** @param {'numbers'|'terrain'|'harbors'} part */
+  /** @param {'numbers'|'terrain'} part */
   reshuffle(part) {
     const { board, settings } = this.#store.getState();
     if (!board || isFixedLayout(settings) || !KEEP[part]) return;

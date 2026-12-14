@@ -17,6 +17,7 @@ export function isValidBoardData(data) {
   const grid = HexGrid.for(spec.id);
   if (terrains.length !== grid.size || numbers.length !== grid.size) return false;
   if (harbors.length !== grid.harborSlots.length) return false;
+  if (grid.fixedHarbors && harbors.some((h, i) => h !== grid.fixedHarbors[i])) return false;
   if (!terrains.every((t) => t in TERRAIN_INFO)) return false;
   if (sortedKey(terrains) !== sortedKey(expandCounts(spec.terrains))) return false;
   const placed = [];
@@ -45,7 +46,10 @@ export class Board {
 
   /** Returns a Board, or null when the data isn't a legal board. */
   static fromJSON(data) {
-    return isValidBoardData(data) ? new Board(data) : null;
+    // Painted-on harbors always win, so older links and saves still open.
+    const fixed = data && BOARD_SPECS[data.specId] ? HexGrid.for(data.specId).fixedHarbors : null;
+    const normalized = fixed ? { ...data, harbors: [...fixed] } : data;
+    return isValidBoardData(normalized) ? new Board(normalized) : null;
   }
 
   get grid() {

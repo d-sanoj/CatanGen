@@ -50,6 +50,21 @@ export const BOARD_SPECS = deepFreeze({
     terrains: { forest: 4, hills: 3, pasture: 4, fields: 4, mountains: 3, desert: 1 },
     numbers: [2, 3, 3, 4, 4, 5, 5, 6, 6, 8, 8, 9, 9, 10, 10, 11, 11, 12],
     harbors: { generic: 4, forest: 1, hills: 1, pasture: 1, fields: 1, mountains: 1 },
+    /**
+     * Harbors painted on the 3–4 player frame (assets/frame), so they never move.
+     * `cell` is a HexGrid cell index; `side` i runs from corner i to corner i + 1.
+     */
+    fixedHarbors: [
+      { cell: 1, side: 4, type: 'forest' },
+      { cell: 2, side: 5, type: 'generic' },
+      { cell: 6, side: 0, type: 'fields' },
+      { cell: 15, side: 0, type: 'mountains' },
+      { cell: 18, side: 1, type: 'generic' },
+      { cell: 17, side: 2, type: 'pasture' },
+      { cell: 12, side: 2, type: 'generic' },
+      { cell: 7, side: 3, type: 'generic' },
+      { cell: 3, side: 4, type: 'hills' },
+    ],
   },
   extended: {
     id: 'extended',

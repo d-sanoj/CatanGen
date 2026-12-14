@@ -4,7 +4,7 @@
  * Three phases, each a small backtracking search with a node budget:
  *   1. terrains  (same-terrain, desert, kept harbors / numbers)
  *   2. numbers   (red / rare / twin adjacency, hot spots, resource balance)
- *   3. harbors   (fair harbors)
+ *   3. harbors   (fair harbors; skipped when the board's frame has harbors painted on)
  * A failed phase restarts with a fresh shuffle. If the rules can't all be met,
  * the least important rule is relaxed and reported, so a board always comes back.
  */
@@ -26,7 +26,6 @@ const BUDGET = Object.freeze({ terrains: 6000, numbers: 15000, harbors: 3000 });
 export const KEEP = Object.freeze({
   numbers: ['terrains', 'harbors'], // reshuffle numbers only
   terrain: ['numbers', 'harbors'], // reshuffle terrain only (deserts stay put)
-  harbors: ['terrains', 'numbers'], // shuffle harbors only
 });
 
 const zeroByTerrain = () => Object.fromEntries(RESOURCE_TERRAINS.map((t) => [t, 0]));
@@ -183,6 +182,7 @@ export function generateBoard({ specId, rules, seed, base = null, keep = [] }) {
   if (!spec) throw new Error(`Unknown board spec: ${specId}`);
   const grid = HexGrid.for(specId);
   const kept = Object.fromEntries(keep.map((part) => [part, base[part]]));
+  if (grid.fixedHarbors) kept.harbors = grid.fixedHarbors;
   const rng = createRng([seed, specId, ruleSignature(rules), keep.join('+')].join('|'));
 
   const active = { ...rules };

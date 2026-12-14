@@ -27,7 +27,6 @@ const SHORTCUTS = Object.freeze({
   g: 'generate',
   n: 'reshuffle-numbers',
   t: 'reshuffle-terrain',
-  h: 'shuffle-harbors',
   r: 'reveal-all',
   f: 'reveal-next',
 });
@@ -106,7 +105,6 @@ export class AppController {
       generate: () => this.#board.generate(),
       'reshuffle-numbers': () => this.#board.reshuffle('numbers'),
       'reshuffle-terrain': () => this.#board.reshuffle('terrain'),
-      'shuffle-harbors': () => this.#board.reshuffle('harbors'),
       'reveal-next': () => this.#board.revealNext(),
       'reveal-all': () => this.#board.revealAll(),
       'hide-all': () => this.#settings.setHideNumbers(true),

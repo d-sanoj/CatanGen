@@ -104,6 +104,22 @@ function pickHarborSlots(coast, count, vertices) {
   });
 }
 
+/** Harbor slots pinned to given coastal sides (a board frame with painted harbors). */
+function fixedHarborSlots(coast, fixed, vertices) {
+  return fixed
+    .map(({ cell, side, type }) => {
+      const at = coast.findIndex((edge) => edge.cell === cell && edge.side === side);
+      if (at === -1) throw new Error(`Harbor at cell ${cell} side ${side} is not on the coast`);
+      return { at, type };
+    })
+    .sort((a, b) => a.at - b.at)
+    .map(({ at, type }) => {
+      const edge = coast[at];
+      const touching = [...new Set([...vertices[edge.v1].cells, ...vertices[edge.v2].cells])];
+      return Object.freeze({ ...edge, type, touching: Object.freeze(touching) });
+    });
+}
+
 function buildSeaRing(cells, has) {
   const seen = new Set();
   const sea = [];
@@ -153,7 +169,11 @@ export class HexGrid {
 
     this.coast = Object.freeze(buildCoast(this.cells, this.neighbors, cellVertices, vertices).map(Object.freeze));
     const harborCount = Object.values(spec.harbors).reduce((a, b) => a + b, 0);
-    this.harborSlots = Object.freeze(pickHarborSlots(this.coast, harborCount, vertices));
+    this.harborSlots = Object.freeze(spec.fixedHarbors
+      ? fixedHarborSlots(this.coast, spec.fixedHarbors, vertices)
+      : pickHarborSlots(this.coast, harborCount, vertices));
+    /** Harbor types in slot order when they are painted on and never shuffle, else null. */
+    this.fixedHarbors = spec.fixedHarbors ? Object.freeze(this.harborSlots.map((slot) => slot.type)) : null;
     this.seaCells = Object.freeze(buildSeaRing(this.cells, (key) => index.has(key)));
 
     /** Cell indices from the centre outwards (ties keep reading order). */
