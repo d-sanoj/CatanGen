@@ -85,6 +85,11 @@ body { position: relative; isolation: isolate; }
 @media (max-width: 1080px) {
   .mascot--board { width: 92px; top: -44px; right: -10px; }
 }
+/* Narrow desktops: the board's corner sits right under the seed box, so the
+   map sheep shrinks and stays below the top bar. */
+@media screen and (min-width: 901px) and (max-width: 1200px) and (min-height: 600px) {
+  .mascot--board { width: 74px; top: -8px; right: -10px; }
+}
 @media (max-width: 900px) {
   .sky__cloud--two { display: none; }
 }
