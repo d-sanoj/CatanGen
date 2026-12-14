@@ -1,0 +1,84 @@
+/* Balance panel and the building costs card. */
+.score { display: flex; align-items: center; gap: 14px; }
+.score__dial { position: relative; width: 88px; height: 88px; flex: none; }
+.gauge { width: 100%; height: 100%; transform: rotate(-90deg); }
+.gauge circle { fill: none; stroke-width: 9; }
+.gauge__track { stroke: rgb(110 66 32 / 0.18); }
+.gauge__value {
+  stroke: var(--green); stroke-linecap: round;
+  transition: stroke-dashoffset 600ms var(--ease), stroke 300ms;
+}
+.score[data-tone="good"] .gauge__value { stroke: #6b9a2c; }
+.score[data-tone="fair"] .gauge__value { stroke: var(--amber); }
+.score[data-tone="poor"] .gauge__value { stroke: var(--red); }
+.score__label {
+  position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1;
+}
+.score__value { font: 700 1.7rem/1 var(--font-display); color: var(--wood-900); }
+.score__label small { font-size: 0.7rem; color: var(--ink-soft); }
+.score__grade { font: 700 1.25rem/1.2 var(--font-display); color: var(--wood-900); }
+.score__note { margin: 4px 0 0; font-size: 0.8rem; color: var(--ink-soft); }
+
+.production { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.production__row {
+  display: grid; grid-template-columns: 22px 54px 1fr 56px 54px; gap: 8px; align-items: center;
+  font-size: 0.85rem;
+}
+.production__name { font-weight: 650; }
+.production__value { text-align: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.bar {
+  position: relative; height: 12px; border-radius: 6px;
+  background: rgb(110 66 32 / 0.15); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
+}
+.bar__fill {
+  position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 6px;
+  background: var(--c); box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.15);
+  transition: width 400ms var(--ease);
+}
+.bar__mark {
+  position: absolute; top: -3px; bottom: -3px; left: var(--x); width: 2px;
+  background: var(--wood-900); border-radius: 1px;
+}
+
+.spots { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.spot {
+  display: flex; align-items: center; gap: 10px; padding: 6px 8px;
+  border-radius: var(--radius-small); background: rgb(255 255 255 / 0.4);
+}
+.spot__pips { font-weight: 700; min-width: 58px; font-variant-numeric: tabular-nums; }
+.spot__tiles { display: flex; gap: 10px; flex-wrap: wrap; }
+.spot__tile { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; font-family: var(--font-display); }
+.spot__tile .is-red { color: var(--red); }
+
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 0.85rem; }
+.check { display: grid; grid-template-columns: 18px 1fr auto auto; gap: 8px; align-items: center; }
+.check__mark { font-weight: 800; color: var(--green); text-align: center; }
+.check[data-ok="false"] .check__mark { color: var(--red); }
+.check__state { color: var(--ink-soft); font-size: 0.78rem; }
+
+/* Building costs ------------------------------------------------------- */
+.costs-card {
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--parchment), var(--parchment-2));
+  border: 2px solid var(--wood-700);
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.25), var(--shadow-small);
+}
+.costs-card__title { font-size: 1.1rem; color: var(--wood-900); margin-bottom: 8px; }
+.costs-card__list {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 18px;
+}
+.cost {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px 0; border-bottom: 1px dashed rgb(110 66 32 / 0.3);
+}
+.cost__name { font-weight: 700; font-family: var(--font-display); }
+.cost__points { margin-left: 6px; font: 700 0.7rem var(--font-ui); color: var(--wood-500); }
+.cost__price { display: inline-flex; gap: 2px; }
+.cost__price .icon { width: 24px; height: 24px; }
+
+@media (max-width: 380px) {
+  .production__row { grid-template-columns: 22px 48px 1fr 48px; }
+  .production__row .badge { display: none; }
+}

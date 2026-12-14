@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CatanGen · Fair & random board generator</title>
+  <meta name="description" content="Generate random or fair boards for Catan: 3–4 and 5–6 players, fair-play rules you can switch on and off, hidden numbers you flip at the table, balance scores and share links.">
+  <meta name="theme-color" content="#1d5f8f">
+  <meta property="og:title" content="CatanGen · Fair & random board generator">
+  <meta property="og:description" content="Random, fair and tournament boards with hidden numbers, balance scores and share links.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="src/styles/tokens.css">
+  <link rel="stylesheet" href="src/styles/base.css">
+  <link rel="stylesheet" href="src/styles/layout.css">
+  <link rel="stylesheet" href="src/styles/components.css">
+  <link rel="stylesheet" href="src/styles/board.css">
+  <link rel="stylesheet" href="src/styles/stats.css">
+  <link rel="stylesheet" href="src/styles/print.css">
+  <link rel="modulepreload" href="src/controller/AppController.js">
+  <link rel="modulepreload" href="src/services/generator.service.js">
+  <link rel="modulepreload" href="src/view/BoardView.js">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#controls">Skip to controls</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand__logo" src="assets/logo.svg" width="44" height="44" alt="">
+      <div>
+        <h1 class="brand__name">CatanGen</h1>
+        <p class="brand__tagline">Fair &amp; random board generator</p>
+      </div>
+    </div>
+    <p class="topbar__hint">Shortcuts: <kbd>G</kbd> new board · <kbd>N</kbd> numbers · <kbd>T</kbd> terrain · <kbd>H</kbd> harbors · <kbd>R</kbd> flip all</p>
+  </header>
+
+  <main class="layout">
+    <section class="stage" aria-label="Game board">
+      <div class="board-frame">
+        <div id="board" class="board">
+          <p class="board__loading">Shuffling tiles…</p>
+        </div>
+      </div>
+      <div id="actions" class="action-bar" role="toolbar" aria-label="Board actions"></div>
+      <p id="print-summary" class="print-summary"></p>
+      <div id="costs" class="costs" hidden></div>
+    </section>
+
+    <aside class="sidebar" aria-label="Settings and balance">
+      <div id="controls" class="controls"></div>
+      <div id="stats"></div>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <p>CatanGen is a free, fan-made tool. It is not affiliated with, endorsed by or sponsored by Catan GmbH or CATAN Studio. CATAN is a trademark of Catan GmbH. All artwork here is original.</p>
+  </footer>
+
+  <div id="toasts" class="toasts"></div>
+
+  <noscript>
+    <p class="noscript">CatanGen needs JavaScript to shuffle the board.</p>
+  </noscript>
+</body>
+</html>
