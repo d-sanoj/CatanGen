@@ -22,7 +22,7 @@
   text-shadow: 0 3px 0 var(--honey-light);
 }
 .brand__tagline { margin: 5px 0 0; font-size: 0.95rem; font-weight: 600; color: var(--ink-soft); }
-.topbar__tools { display: flex; align-items: center; gap: 14px; }
+.topbar__tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 
 /* Space for a mascot picture beside the board; empty until art is added. */
 .mascot { display: none; }
@@ -136,6 +136,8 @@
 }
 
 @media (max-width: 900px) {
+  .topbar { flex-wrap: wrap; }
+  .topbar__tools { justify-content: flex-start; }
   .layout { grid-template-columns: 1fr; }
   .action-bar {
     position: sticky; bottom: 0; z-index: 5;

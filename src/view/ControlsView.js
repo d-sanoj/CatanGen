@@ -1,5 +1,5 @@
 /**
- * Sidebar controls: players, mode, rule switches, number options, seed and sharing.
+ * Sidebar controls: players, mode, rule switches and number options.
  * Built once; render() only syncs control state. User input becomes emitted intents.
  */
 import { BOARD_SPECS } from '../config/constants.js';
@@ -41,10 +41,6 @@ export class ControlsView extends Emitter {
       const action = event.target.closest('[data-action]')?.dataset.action;
       if (action) this.emit('action', action);
     });
-    this.#els.seedForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-      this.emit('seed', this.#els.seed.value);
-    });
   }
 
   #build() {
@@ -55,20 +51,6 @@ export class ControlsView extends Emitter {
       hidden: true,
       text: 'Beginner mode uses a fixed board, so the rules are paused. Pick another mode to use them.',
     });
-    const seed = h('input', {
-      id: 'seed-input',
-      class: 'input',
-      name: 'seed',
-      autocomplete: 'off',
-      spellcheck: 'false',
-      maxlength: 40,
-      placeholder: 'Type any word, e.g. windy-harbor-27',
-    });
-    const seedForm = h('form', { class: 'seed-form' },
-      h('label', { class: 'sr-only', for: 'seed-input', text: 'Seed' }),
-      seed,
-      h('button', { type: 'submit', class: 'btn btn--wood', text: 'Build' }));
-
     this.#root.replaceChildren(
       fold({ id: 'setup-title', title: 'Board setup', open: true },
         h('fieldset', { class: 'field' },
@@ -92,13 +74,6 @@ export class ControlsView extends Emitter {
           button('reveal-next', 'Flip one', { title: 'Flip a random hidden token' }),
           button('reveal-all', 'Flip all', { title: 'Flip every token' }),
           button('hide-all', 'Hide all'))),
-      fold({ id: 'share-title', title: 'Seed and sharing' },
-        h('p', { class: 'panel__lead', text: 'The same seed and rules always build the same board.' }),
-        seedForm,
-        h('div', { class: 'btn-row' },
-          button('share', 'Copy link'),
-          button('export', 'Save PNG'),
-          button('print', 'Print'))),
     );
 
     this.#els = {
@@ -114,8 +89,6 @@ export class ControlsView extends Emitter {
       modeHint,
       customChip,
       beginnerNote,
-      seed,
-      seedForm,
     };
   }
 
@@ -128,9 +101,9 @@ export class ControlsView extends Emitter {
   }
 
   /**
-   * @param {{ settings, seed: string|null, hiddenCount: number, tokenCount: number }} props
+   * @param {{ settings, hiddenCount: number, tokenCount: number }} props
    */
-  render({ settings, seed, hiddenCount, tokenCount }) {
+  render({ settings, hiddenCount, tokenCount }) {
     const els = this.#els;
     const fixed = Boolean(MODES[settings.mode]?.fixedLayout);
     els.players.forEach((input) => { input.checked = input.value === settings.specId; });
@@ -148,6 +121,5 @@ export class ControlsView extends Emitter {
     els.revealNext.disabled = hiddenCount === 0;
     els.revealAll.disabled = hiddenCount === 0;
     els.hideAll.disabled = hiddenCount === tokenCount;
-    if (this.#root.ownerDocument.activeElement !== els.seed) els.seed.value = seed ?? '';
   }
 }

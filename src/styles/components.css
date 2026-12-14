@@ -141,7 +141,22 @@
 .switch__text small { display: block; color: var(--ink-soft); font-size: 0.8rem; line-height: 1.35; }
 
 /* Inputs ------------------------------------------------------------- */
-.seed-form { display: flex; gap: 8px; margin-bottom: 4px; }
+.seed-form { display: flex; align-items: center; gap: 8px; }
+.seed-form__label { font: 800 0.85rem var(--font-ui); color: var(--bark); }
+.seed-form__input { flex: 0 1 11rem; width: 11rem; min-height: 36px; padding: 6px 12px; font-size: 0.85rem; }
+
+/* The Share pop-up: one big row per way to share. */
+.share-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.share-list__item {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px;
+  border-radius: var(--radius-small); border: 2px solid rgb(90 50 28 / 0.18);
+  background: #fff; color: var(--ink); text-align: left; cursor: pointer; font: inherit;
+}
+.share-list__item:hover { background: var(--peach); }
+.share-list__item:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.share-list__icon { width: 40px; height: 40px; flex: none; object-fit: contain; }
+.share-list__item strong { display: block; font: 800 1rem var(--font-display); color: var(--bark); }
+.share-list__item small { display: block; color: var(--ink-soft); font-size: 0.8rem; }
 .input {
   flex: 1; min-width: 0; min-height: 40px; padding: 8px 12px;
   border-radius: 999px; border: var(--outline);

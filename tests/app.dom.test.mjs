@@ -607,12 +607,42 @@ pageTest('the sidebar fades at the bottom only while more of it is below', async
   } finally { page.close(); }
 });
 
+pageTest('the seed and a Share pop-up sit in the top bar, before About', async () => {
+  const page = await openPage();
+  try {
+    const tools = [...page.$('.topbar__tools').children];
+    const order = tools.map((el) => el.matches('.seed-form') ? 'seed' : el.id);
+    assert.deepEqual(order, ['seed', 'share-open', 'about-open']);
+    assert.equal(page.$('.sidebar .seed-form'), null, 'no seed panel in the sidebar');
+    assert.equal(page.$('.sidebar [data-action="share"]'), null);
+    assert.equal(page.$('#seed-input').value, page.state.seed, 'the seed is always shown');
+
+    page.click('[data-action="generate"]');
+    assert.equal(page.$('#seed-input').value, page.state.seed, 'and follows a new board');
+
+    const dialog = page.$('#share');
+    const opener = page.$('#share-open');
+    assert.equal(dialog.hasAttribute('open'), false);
+    opener.click();
+    assert.equal(dialog.hasAttribute('open'), true);
+    assert.equal(opener.getAttribute('aria-expanded'), 'true');
+    assert.deepEqual([...dialog.querySelectorAll('[data-action]')].map((b) => b.dataset.action), ['share', 'export', 'print']);
+    page.click('#share [data-action="print"]');
+    assert.equal(page.printed.length, 1, 'Print still prints');
+    assert.equal(dialog.hasAttribute('open'), false, 'the pop-up closes after a choice');
+    page.click('#share-open');
+    page.click('#share .popup__close');
+    assert.equal(dialog.hasAttribute('open'), false);
+    assert.deepEqual(page.errors, []);
+  } finally { page.close(); }
+});
+
 pageTest('the sidebar folds into sections that open one at a time', async () => {
   const page = await openPage();
   try {
     const folds = [...page.$$('.sidebar details.fold')];
     assert.deepEqual(folds.map((d) => d.querySelector('h2').textContent),
-      ['Balance', 'Board setup', 'Fair-play rules', 'Number tokens', 'Seed and sharing']);
+      ['Balance', 'Board setup', 'Fair-play rules', 'Number tokens']);
     assert.ok(folds.every((d) => d.getAttribute('name') === 'sidebar'), 'one accordion group');
     assert.deepEqual(folds.filter((d) => d.open).map((d) => d.querySelector('h2').textContent), ['Board setup']);
     // Opening another section closes the open one, also where <details name> isn't supported.

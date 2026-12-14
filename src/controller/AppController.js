@@ -19,6 +19,7 @@ import { aboutView } from '../view/PopUpView.js';
 import { PrintSummaryView } from '../view/PrintSummaryView.js';
 import { StatsView } from '../view/StatsView.js';
 import { ToastView } from '../view/ToastView.js';
+import { TopbarToolsView } from '../view/TopbarToolsView.js';
 import { BoardController } from './BoardController.js';
 import { SettingsController } from './SettingsController.js';
 import { ShareController } from './ShareController.js';
@@ -68,6 +69,7 @@ export class AppController {
       controls: new ControlsView($('controls')),
       stats: new StatsView($('stats')),
       about: aboutView($('about'), $('about-open')),
+      tools: new TopbarToolsView(this.#doc.querySelector('.topbar__tools'), $('share')),
       print: new PrintSummaryView($('print-summary')),
       toast,
     };
@@ -88,7 +90,7 @@ export class AppController {
   }
 
   #bindViews() {
-    const { board, actions, controls } = this.#views;
+    const { board, actions, controls, tools } = this.#views;
     board.on('reveal', (index) => this.#board.revealToken(index));
     actions.on('action', (action) => this.#runAction(action));
     controls.on('action', (action) => this.#runAction(action));
@@ -98,7 +100,8 @@ export class AppController {
     controls.on('hideNumbers', (value) => this.#settings.setHideNumbers(value));
     controls.on('showPips', (value) => this.#settings.setShowPips(value));
     controls.on('animations', (value) => this.#settings.setAnimations(value));
-    controls.on('seed', (text) => this.#share.useSeed(text));
+    tools.on('seed', (text) => this.#share.useSeed(text));
+    tools.on('action', (action) => this.#runAction(action));
     this.#oneSectionOpen();
     this.#fadeSidebarEdge();
   }
@@ -215,6 +218,7 @@ export class AppController {
       animate: settings.animations,
     });
     views.actions.render({ fixedLayout });
+    views.tools.render({ seed });
     views.controls.render({ settings, seed, hiddenCount: hidden.length, tokenCount: board.tokenIndices().length });
     views.stats.render({ analysis, numbersHidden: hidden.length > 0, relaxed, settings, fixedLayout });
     views.print.render({ settings, seed, analysis });
