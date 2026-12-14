@@ -14,6 +14,7 @@
   <img alt="Plain JavaScript, no framework" src="https://img.shields.io/badge/framework-none-555?style=flat-square">
   <img alt="No build step" src="https://img.shields.io/badge/build%20step-none-555?style=flat-square">
   <img alt="Node 20 or newer for the tests" src="https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/d-sanoj/CatanGen?style=flat-square"></a>
   <a href="https://github.com/d-sanoj/CatanGen/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/d-sanoj/CatanGen?style=flat-square"></a>
 </p>
 
@@ -181,6 +182,10 @@ node scripts/version.mjs --check   # confirm nothing was missed
 ```
 
 The same script lists every module in `index.html` as a `modulepreload`, so the browser fetches all the code at once and the first board draws straight away. `npm test` fails if an address lacks the version or a module is missing from that list.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
 
 ## Disclaimer
 
