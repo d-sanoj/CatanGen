@@ -839,3 +839,58 @@ test('the page entry point loads the app and the problem reporter', () => {
   assert.match(main, /from '\.\/controller\/AppController\.js\?v=\w+'/);
   assert.match(main, /watchForProblems\(window\)/);
 });
+
+pageTest('when the deal ends, the board looks exactly as it did on the last animated frame', async () => {
+  const page = await openPage();
+  try {
+    const played = [];
+    page.win.Element.prototype.animate = function animate(frames, options) {
+      played.push({ el: this, frames, options });
+      return { cancel() {}, finished: Promise.resolve() };
+    };
+    page.click('[data-action="generate"]');
+    const onBoard = played.filter(({ el, frames }) => !el.closest('.deal-dealer') && 'opacity' in frames.at(-1));
+    assert.ok(onBoard.length > 20, 'the tiles, numbers and robber all move');
+    const ghosts = onBoard.filter(({ el }) => el.closest('.deal-ghost'));
+    assert.ok(ghosts.length > 0, 'the old tiles are swept into the pile');
+    for (const { el, frames, options } of onBoard) {
+      const last = frames.at(-1);
+      const what = el.getAttribute('class');
+      if (last.opacity === 0) {
+        assert.equal(options.fill, 'forwards', `${what} stays hidden until it is removed, so it never shows again for a frame`);
+        continue;
+      }
+      // Ending on the board: the last frame must match the board's own drawing.
+      const [x, y] = /translate\(\s*([-\d.e]+)[ ,]+([-\d.e]+)/.exec(el.getAttribute('transform')).slice(1).map(Number);
+      const [fx, fy, turn, scale] = /translate\(([-\d.]+)px, ([-\d.]+)px\) rotate\(([-\d.]+)deg\) scale\(([-\d.]+)\)/
+        .exec(last.transform).slice(1).map(Number);
+      assert.ok(Math.abs(fx - x) < 0.01 && Math.abs(fy - y) < 0.01, `${what} ends where the board draws it`);
+      assert.equal(turn, 0);
+      assert.equal(scale, 1);
+    }
+    for (const { frames } of ghosts) assert.equal(frames.at(-1).opacity, 0, 'an old tile ends hidden');
+  } finally {
+    page.close();
+  }
+});
+
+pageTest('the dealer sheep is clipped to the board panel, so it never shows past its edge', async () => {
+  const page = await openPage();
+  try {
+    page.win.Element.prototype.animate = function animate() {
+      return { cancel() {}, finished: Promise.resolve() };
+    };
+    page.click('[data-action="generate"]');
+    const dealer = page.doc.querySelector('.deal-dealer');
+    assert.ok(dealer, 'the dealer is on the board while it deals');
+    const id = /url\(#([^)]+)\)/.exec(dealer.getAttribute('clip-path') ?? '')?.[1];
+    assert.ok(id, 'the dealer has a clip path');
+    const svg = dealer.ownerSVGElement;
+    const rect = svg.querySelector(`clipPath#${id} rect`);
+    const [vx, vy, vw, vh] = svg.getAttribute('viewBox').split(/[\s,]+/).map(Number);
+    assert.deepEqual(['x', 'y', 'width', 'height'].map((k) => Number(rect.getAttribute(k))), [vx, vy, vw, vh],
+      'the clip is the whole board panel');
+  } finally {
+    page.close();
+  }
+});

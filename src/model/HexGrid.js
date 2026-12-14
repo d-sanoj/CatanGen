@@ -2,7 +2,7 @@
  * Hex geometry for one board spec (pointy-top hexes, axial coordinates).
  * Built once per spec and cached; every value is in unit space (hex radius = 1).
  */
-import { BOARD_SPECS } from '../config/constants.js?v=202612142130';
+import { BOARD_SPECS } from '../config/constants.js?v=202612142200';
 
 const SQRT3 = Math.sqrt(3);
 

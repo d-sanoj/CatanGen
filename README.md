@@ -145,7 +145,7 @@ setting `--panel-icon`, and buttons take an optional `.btn__icon`.
 The sheep art lives in `assets/art` as small WebP files, made from the
 ElevenLabs pictures in the project's CatanGen-assets folder. `src/config/art.js`
 says which picture goes with each button, mode, resource, building and score,
-and `src/styles/art.css` places the rest: the mascots, clouds, meadow, panel
+and `src/styles/art.css` places the rest: the mascots, meadow, panel
 heading pictures and the tiled sheep background. A test checks that every
 picture the code asks for is there and that no unused file is left behind.
 The share preview image is `assets/art/social-share.jpg`.

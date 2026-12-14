@@ -1,5 +1,5 @@
 /** SVG geometry helpers shared by board components. */
-import { hexCorner } from '../../model/HexGrid.js?v=202612142130';
+import { hexCorner } from '../../model/HexGrid.js?v=202612142200';
 
 /** Board units: one hex radius in SVG user units. */
 export const HEX_RADIUS = 100;

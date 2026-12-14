@@ -8,12 +8,6 @@ body {
   background-size: auto, 380px 380px;
 }
 
-/* Two clouds drifting slowly behind the header. */
-.sky { position: absolute; inset: 0 0 auto; height: 200px; overflow: hidden; pointer-events: none; z-index: -1; }
-.sky__cloud { position: absolute; height: auto; opacity: 0.9; animation: cloud-drift 38s ease-in-out infinite alternate; }
-.sky__cloud--one { top: 14px; left: 30%; width: 120px; }
-.sky__cloud--two { top: 46px; right: 8%; width: 190px; animation-duration: 52s; animation-direction: alternate-reverse; }
-@keyframes cloud-drift { to { transform: translateX(60px); } }
 body { position: relative; isolation: isolate; }
 
 
@@ -76,7 +70,6 @@ body { position: relative; isolation: isolate; }
   .footer { --meadow: clamp(54px, 8.5vh, 96px); padding-bottom: 0; height: var(--meadow); }
   .footer__sheep { display: none; }
   .mascot--board { width: 92px; top: -42px; right: -18px; }
-  .sky { height: 120px; }
 }
 
 @media (max-width: 1080px) {
@@ -87,15 +80,11 @@ body { position: relative; isolation: isolate; }
 @media screen and (min-width: 901px) and (max-width: 1200px) and (min-height: 600px) {
   .mascot--board { width: 74px; top: -8px; right: -10px; }
 }
-@media (max-width: 900px) {
-  .sky__cloud--two { display: none; }
-}
 @media (max-width: 520px) {
   .mascot--board { width: 70px; top: -30px; right: -4px; }
   .score__mascot { width: 56px; height: 56px; }
   .segmented__art { width: 28px; height: 28px; }
-  .sky__cloud--one { left: 55%; width: 100px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sky__cloud, .score__mascot { animation: none !important; }
+  .score__mascot { animation: none !important; }
 }

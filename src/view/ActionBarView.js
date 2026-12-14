@@ -1,10 +1,10 @@
 /**
  * The main actions under the board: a new board and the two partial reshuffles.
  */
-import { ACTION_ART } from '../config/art.js?v=202612142130';
-import { Emitter } from '../utils/Emitter.js?v=202612142130';
-import { h } from '../utils/dom.js?v=202612142130';
-import { artImage } from './components/artImage.js?v=202612142130';
+import { ACTION_ART } from '../config/art.js?v=202612142200';
+import { Emitter } from '../utils/Emitter.js?v=202612142200';
+import { h } from '../utils/dom.js?v=202612142200';
+import { artImage } from './components/artImage.js?v=202612142200';
 
 const ACTIONS = Object.freeze([
   { action: 'generate', text: 'New board', key: 'G', variant: 'primary', title: 'Build a brand new board' },

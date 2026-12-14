@@ -2,8 +2,8 @@
  * Keeps the address bar's #hash in step with the board, so the URL is always shareable.
  * Uses replaceState, which doesn't fire "hashchange" or add history entries.
  */
-import { Actions } from '../model/appState.js?v=202612142130';
-import { buildShareHash } from '../services/share.service.js?v=202612142130';
+import { Actions } from '../model/appState.js?v=202612142200';
+import { buildShareHash } from '../services/share.service.js?v=202612142200';
 
 export const syncUrl = (win = globalThis.window) => (store) => (next) => (action) => {
   const result = next(action);

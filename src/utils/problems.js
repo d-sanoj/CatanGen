@@ -4,7 +4,7 @@
  */
 
 /** Which code is running. Shown in the footer, so you can tell a fresh load from an old copy. */
-export const BUILD = '2026-12-14 · board fits the panel, no tile borders';
+export const BUILD = '2026-12-14 · no clouds or tagline, steady deal ending';
 
 let box = null;
 

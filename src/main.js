@@ -1,6 +1,6 @@
 /** Entry point: start the app once the DOM is ready. */
-import { AppController } from './controller/AppController.js?v=202612142130';
-import { reportProblem, watchForProblems } from './utils/problems.js?v=202612142130';
+import { AppController } from './controller/AppController.js?v=202612142200';
+import { reportProblem, watchForProblems } from './utils/problems.js?v=202612142200';
 
 /** Most it waits for the board's pictures before showing the page anyway. */
 const ART_WAIT_MS = 800;

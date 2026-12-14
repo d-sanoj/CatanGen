@@ -26,7 +26,7 @@
 import {
   U, add, armTurn, buildDealer, clamp, dist, easeBack, easeIn, easeInOut, easeOut,
   lerp, makeRig, mul, pt, scatterSpots, sub, unit,
-} from './dealerRig.js?v=202612142130';
+} from './dealerRig.js?v=202612142200';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const STEP = 0.025; // seconds between samples
@@ -268,7 +268,8 @@ function timeline(rig, acts, end) {
   const bodyAt = (t, lean) => {
     if (t < T.enter[0] || t >= out[1]) return null;
     if (t < T.enter[1]) {
-      const p = easeBack(clamp((t - T.enter[0]) / (T.enter[1] - T.enter[0])), 1.2);
+      // Eases to a stop without overshooting, so the dealer never pops past where it rests.
+      const p = easeOut(clamp((t - T.enter[0]) / (T.enter[1] - T.enter[0])));
       return add(lerp(rig.hidden, rig.rest, p), mul(lean, Math.min(1, p)));
     }
     if (t < out[0]) return add(rig.rest, lean);
@@ -603,9 +604,17 @@ function perform(env, show) {
   times.push(total);
   const frames = times.map((t) => line.frame(t));
 
+  // The dealer is cut off at the board's edge, so no part of it ever shows over the frame.
+  const { x, y, width, height } = env.view;
+  const clip = doc.createElementNS(SVG_NS, 'clipPath');
+  clip.setAttribute('id', 'cg-deal-clip');
+  const edge = doc.createElementNS(SVG_NS, 'rect');
+  Object.entries({ x, y, width, height }).forEach(([key, value]) => edge.setAttribute(key, String(value)));
+  clip.append(edge);
   const dealer = buildDealer(doc);
-  svg.append(dealer.root);
-  env.extras.push(dealer.root);
+  dealer.root.setAttribute('clip-path', 'url(#cg-deal-clip)');
+  svg.append(clip, dealer.root);
+  env.extras.push(clip, dealer.root);
   const ms = Math.round(total * 1000);
   const play = (el, values, fill) => {
     if (el) animate(el, keyframes(times, values, total), { duration: ms, fill });
@@ -634,7 +643,12 @@ function perform(env, show) {
     const copy = boardEl.cloneNode(true);
     ['tabindex', 'role', 'aria-label'].forEach((attr) => copy.removeAttribute(attr));
     (liftLayer === 'under' ? dealer.under : dealer.over).append(copy);
-    [[boardEl, 'board', 'none'], [copy, 'lift', 'forwards']].forEach(([el, layer, fill]) => {
+    // A piece that ends on the board lets go of its animation and shows the board's own
+    // drawing, which is identical. One that ends off the board (an old tile swept into
+    // the pile) holds its last, invisible frame until the show removes it; letting go
+    // would show the old tile again for a frame before it is removed.
+    const endsOnBoard = states[states.length - 1].layer === 'board';
+    [[boardEl, 'board', endsOnBoard ? 'none' : 'forwards'], [copy, 'lift', 'forwards']].forEach(([el, layer, fill]) => {
       play(el, values(layer), fill);
       if (!looks) return;
       play(el.querySelector('.token__front'), looks.map((l) => ({ transform: `scaleX(${fmt(l.front)})` })), fill);
@@ -671,7 +685,11 @@ function stage(svg, { rnd = Math.random } = {}) {
   };
   const handle = (ms, extra = {}) => ({
     ...extra,
-    done: new Promise((resolve) => timers.push(setTimeout(() => { finish(); resolve(); }, ms))),
+    // Tidy up only once every animation has played its last frame, so nothing is
+    // removed or let go a frame early.
+    done: new Promise((resolve) => timers.push(setTimeout(() => {
+      Promise.all(animations.map((a) => a?.finished?.catch(() => {}))).then(() => { finish(); resolve(); });
+    }, ms))),
     cancel: () => { animations.forEach((a) => a?.cancel?.()); finish(); },
   });
   const fail = (error) => { animations.forEach((a) => a?.cancel?.()); finish(); throw error; };
