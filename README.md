@@ -87,7 +87,6 @@ src/
   utils/                DOM helpers, event emitter, formatting
   styles/               CSS split by concern
 tests/                  node:test suites; support/ boots the real page in jsdom
-design/                 source art and the scripts that cut it out (not used by the site)
 ```
 
 The app follows MVC. Views only draw and emit what the user asked for.
