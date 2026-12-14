@@ -2,7 +2,7 @@
   <img src="assets/logo.png" alt="CatanGen logo: a sheep's face inside a honey-coloured hex" width="120">
 </p>
 
-<h1 align="center">CatanGen 🐑</h1>
+<h1 align="center">CatanGen</h1>
 
 <p align="center">
   <b>A sheep-themed board generator for Catan.</b><br>
@@ -11,8 +11,6 @@
 
 <p align="center">
   <a href="https://catan.sanoj.dev"><img alt="Live site: catan.sanoj.dev" src="https://img.shields.io/badge/live-catan.sanoj.dev-f0a94e?style=flat-square"></a>
-  <img alt="Plain JavaScript, no framework" src="https://img.shields.io/badge/framework-none-555?style=flat-square">
-  <img alt="No build step" src="https://img.shields.io/badge/build%20step-none-555?style=flat-square">
   <img alt="Node 20 or newer for the tests" src="https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/d-sanoj/CatanGen?style=flat-square"></a>
   <a href="https://github.com/d-sanoj/CatanGen/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/d-sanoj/CatanGen?style=flat-square"></a>
@@ -195,5 +193,5 @@ CatanGen is a free, fan-made tool. It is not affiliated with, endorsed by or spo
 
 <p align="center">
   If CatanGen made your next game night easier, a ⭐ helps other people find it.<br>
-  Try it at <a href="https://catan.sanoj.dev"><b>catan.sanoj.dev</b></a> 🐑
+  Try it at <a href="https://catan.sanoj.dev"><b>catan.sanoj.dev</b></a>
 </p>
