@@ -19,7 +19,11 @@ step, no server, no tracking.
   - harbor balance (a 2:1 harbor never sits on its own resource)
   - desert in the center
 - **Two sizes:** 19 hexes for 3–4 players and 30 hexes for 5–6 players.
-- **Reshuffle one part:** numbers only, terrain only or harbors only.
+- **Painted frame:** the 3–4 player board sits in a hand-painted sea frame
+  with its nine harbors painted on, so harbors never move. Fair harbors then
+  keeps each 2:1 harbor's own resource off its two tiles. The 5–6 player board
+  keeps a drawn sea and places its own harbors.
+- **Reshuffle one part:** numbers only or terrain only.
 - **Hidden numbers:** tokens lie face down. Tap one to flip it with a
   coin-flip animation, flip the next one, or reveal them all. The fair-play
   rules still apply to hidden boards.
@@ -30,7 +34,7 @@ step, no server, no tracking.
   the exact board, settings included.
 - **Export:** save the board as a PNG or print it with a summary.
 - **Building costs card**, probability dots, red 6 and 8.
-- Original SVG tile art for all six terrains. Works on phones, with the
+- Painted tile art for all six terrains. Works on phones, with the
   keyboard and with screen readers.
 
 ### Keyboard shortcuts
@@ -40,7 +44,6 @@ step, no server, no tracking.
 | G | New board |
 | N | Shuffle numbers |
 | T | Shuffle terrain |
-| H | Shuffle harbors |
 | F | Flip the next hidden number |
 | R | Reveal all numbers |
 
@@ -48,7 +51,8 @@ step, no server, no tracking.
 
 Boards are built by a small constraint solver
 (`src/services/solver.service.js`). It places terrain first, then number
-tokens (highest-probability numbers first), then harbors, backtracking when
+tokens (highest-probability numbers first), then harbors (skipped when the
+frame has them painted on), backtracking when
 a rule breaks. Each phase has a work budget and the whole search restarts
 up to 30 times. If a combination of rules can't be met in time, the
 generator relaxes the least important rule, tells you which one, and still
@@ -64,13 +68,14 @@ tournament board.
 index.html              page shell
 _headers                Cloudflare Pages security and cache headers
 manifest.webmanifest
-assets/                 logo and favicon
+assets/                 logo, favicon, frame/ (painted sea frame) and
+                        tiles/ (terrain art), each as WebP with a PNG fallback
 src/
   main.js               entry point
-  config/               board specs, rules, modes, starter layouts
+  config/               board specs, rules, modes, starter layouts, frames
   model/                HexGrid, Board, Settings, Store, app state and reducer
   view/                 views (board SVG, controls, stats, toasts, print)
-    components/         tile art, tokens, harbors, icons, geometry
+    components/         shared SVG defs, tokens, harbors, icons, geometry
   controller/           App, Board, Settings and Share controllers
   services/             generator, solver, rules, fairness, share, storage,
                         export, random numbers, starter layouts
