@@ -401,7 +401,10 @@ pageTest('new board and both reshuffles play the deal-the-deck animation', async
     assert.equal(page.$$('.board-svg .deal-hands .deal-hand').length, 2, 'two sheep hooves deal the tiles');
     assert.equal(hoofMoves().length, 2);
     assert.ok(hoofMoves().find((c) => c.el.matches('.deal-hand--tap')).keyframes.length > 19 * 2 + 18 * 2, 'the hoof flicks every tile and taps every number');
-    await page.wait(3200);
+    await page.wait(600);
+    assert.ok(page.$('.board-svg .deal-hands'), 'the hooves are still dealing after 0.6 s');
+    assert.ok(page.$('.board-svg').classList.contains('is-dealing'), 'nothing restarts or cuts the deal short');
+    await page.wait(2600);
     assert.equal(page.$('.board-svg .deal-ghost'), null, 'the old pile is cleared after the deal');
     assert.equal(page.$('.board-svg .deal-hands'), null, 'the hooves leave after the deal');
     assert.ok(!page.$('.board-svg').classList.contains('is-dealing'));
@@ -463,6 +466,14 @@ pageTest('the sidebar folds into sections that open one at a time', async () => 
       ['Balance', 'Board setup', 'Fair-play rules', 'Number tokens', 'Seed and sharing']);
     assert.ok(folds.every((d) => d.getAttribute('name') === 'sidebar'), 'one accordion group');
     assert.deepEqual(folds.filter((d) => d.open).map((d) => d.querySelector('h2').textContent), ['Board setup']);
+    // Opening another section closes the open one, also where <details name> isn't supported.
+    await page.wait(30); // let the page's own first toggle events land, as they do before anyone clicks
+    folds[2].open = true;
+    await page.wait(30);
+    assert.deepEqual(folds.filter((d) => d.open).map((d) => d.querySelector('h2').textContent), ['Fair-play rules']);
+    folds[2].open = false;
+    folds[1].open = true;
+    await page.wait(30);
     const summary = folds[0].querySelector('summary');
     assert.match(summary.querySelector('.score__value').textContent, /^\d+$/, 'the score shows while folded');
     // Controls inside folded panels still work.

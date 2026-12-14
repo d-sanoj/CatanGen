@@ -101,11 +101,14 @@ tested in Node.
 ES modules need a web server, so opening `index.html` from disk won't work.
 
 ```bash
-npm start            # python3 -m http.server 5173
-# or: npx serve .
+npm start            # small Node server on port 5173
 ```
 
-Then open http://localhost:5173.
+Then open http://localhost:5173. This server tells the browser never to keep
+old copies, so after a `git pull` a plain reload shows the new code. Other
+static servers (such as `python3 -m http.server`) let the browser reuse old
+scripts for a while; if you use one, reload with Ctrl+Shift+R (Cmd+Shift+R on
+a Mac) after pulling.
 
 ## Tests
 

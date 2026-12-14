@@ -5,7 +5,7 @@
   "description": "A fan-made, fair Catan board generator. Static site, no build step.",
   "type": "module",
   "scripts": {
-    "start": "python3 -m http.server 5173",
+    "start": "node scripts/serve.mjs",
     "test": "node --test \"tests/*.test.mjs\"",
     "test:setup": "npm --prefix tests install"
   },

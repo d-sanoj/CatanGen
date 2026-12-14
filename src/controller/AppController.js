@@ -97,6 +97,20 @@ export class AppController {
     controls.on('hideNumbers', (value) => this.#settings.setHideNumbers(value));
     controls.on('showPips', (value) => this.#settings.setShowPips(value));
     controls.on('seed', (text) => this.#share.useSeed(text));
+    this.#oneSectionOpen();
+  }
+
+  /** Keep one sidebar section open at a time, also in browsers that ignore <details name>. */
+  #oneSectionOpen() {
+    const sidebar = this.#doc.querySelector('.sidebar');
+    sidebar?.addEventListener('toggle', (event) => {
+      const opened = event.target;
+      const isOpen = event.newState ? event.newState === 'open' : opened.open;
+      if (!isOpen || opened.getAttribute?.('name') !== 'sidebar') return;
+      sidebar.querySelectorAll('details[name="sidebar"][open]').forEach((other) => {
+        if (other !== opened) other.open = false;
+      });
+    }, true);
   }
 
   #runAction(action) {

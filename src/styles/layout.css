@@ -106,11 +106,15 @@
   .board-svg { max-height: none; min-height: 0; }
   .action-bar { flex: none; }
   .action-bar .btn--wood, .action-bar .btn--large { min-height: 46px; }
+  /* The sidebar scrolls only when an open section is taller than the space. Its
+     scrollbar is hidden so it never sits on a panel's frame, and the padding keeps
+     the panels' outlines and shadows from being cut off at the edges. */
   .sidebar {
     min-height: 0; height: 100%; overflow-y: auto; overscroll-behavior: contain;
-    scrollbar-width: thin; scrollbar-color: var(--wool-3) transparent;
-    padding: 2px 4px 8px 2px;
+    scrollbar-width: none;
+    padding: 4px 8px 12px; margin: -4px -8px 0;
   }
+  .sidebar::-webkit-scrollbar { display: none; }
   .footer { padding: 2px 24px 6px; font-size: 0.7rem; width: 100%; }
 }
 
