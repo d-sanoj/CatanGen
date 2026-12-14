@@ -1,0 +1,47 @@
+/* The board SVG, number tokens and the flip animation. */
+.board-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 190px);
+  min-height: 300px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Each face squashes to a line and the other grows back: a coin flip. */
+.token__face {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--flip-ms) var(--ease);
+}
+.token__front { transition-delay: calc(var(--stagger, 0ms) + var(--flip-ms)); }
+.token__back { transform: scaleX(0); transition-delay: var(--stagger, 0ms); }
+.token.is-hidden .token__front { transform: scaleX(0); transition-delay: 0ms; }
+.token.is-hidden .token__back { transform: scaleX(1); transition-delay: var(--flip-ms); }
+.no-anim .token__face { transition: none !important; }
+
+.token__focus { opacity: 0; transition: opacity 120ms; }
+.token:focus { outline: none; }
+.token:focus-visible .token__focus { opacity: 1; }
+
+.token.is-interactive { cursor: pointer; }
+.token.is-interactive .token__back { transition-property: transform, filter; }
+.token.is-interactive:hover .token__back { filter: brightness(1.18); }
+
+.is-hide-mode .token.is-interactive .token__mark { animation: token-pulse 2.4s ease-in-out infinite; }
+
+/* Deal the deck: the sheep dealer, the pile and the pieces in its hooves are only for show. */
+.deal-ghost, .deal-dealer { pointer-events: none; }
+.is-dealing .token { pointer-events: none; }
+.deal-carry > * { filter: drop-shadow(0 8px 5px rgba(28, 18, 8, 0.35)); }
+@keyframes token-pulse { 50% { opacity: 0.55; } }
+
+.hide-pips .token__pips { opacity: 0; }
+
+.tile, .harbor { pointer-events: none; }
+.tile title, .harbor title { pointer-events: auto; }
+
+@media (max-width: 900px) {
+  .board-svg { max-height: none; min-height: 0; }
+}

@@ -1,0 +1,125 @@
+/**
+ * Sidebar controls: players, mode, rule switches and number options.
+ * Built once; render() only syncs control state. User input becomes emitted intents.
+ */
+import { BOARD_SPECS } from '../config/constants.js?v=202612142040';
+import { ACTION_ART, MODE_ART } from '../config/art.js?v=202612142040';
+import { MODES, MODE_CHOICES, RULES } from '../config/rules.js?v=202612142040';
+import { Emitter } from '../utils/Emitter.js?v=202612142040';
+import { h } from '../utils/dom.js?v=202612142040';
+import { artImage } from './components/artImage.js?v=202612142040';
+
+const segmented = (name, options, label) => h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': label },
+  options.map(({ value, text, art }) => h('label', { class: 'segmented__option' },
+    h('input', { type: 'radio', name, value }),
+    h('span', {}, art ? artImage(art, { className: 'segmented__art', size: 34 }) : null, text))));
+
+const toggle = ({ name, label, help }) => h('label', { class: 'switch' },
+  h('input', { type: 'checkbox', role: 'switch', name }),
+  h('span', { class: 'switch__track', 'aria-hidden': 'true' }),
+  h('span', { class: 'switch__text' }, h('strong', { text: label }), help ? h('small', { text: help }) : null));
+
+/** A sidebar section that folds open and shut; sections sharing a name open one at a time. */
+export const fold = ({ id, title, open = false }, ...body) => h('details', { class: 'panel fold', name: 'sidebar', open },
+  h('summary', { class: 'fold__summary' }, h('h2', { class: 'panel__title', id, text: title })),
+  h('div', { class: 'fold__body' }, ...body));
+
+const button = (action, text, { variant = 'wood', title } = {}) =>
+  h('button', { type: 'button', class: `btn btn--${variant}`, 'data-action': action, title },
+    ACTION_ART[action] ? artImage(ACTION_ART[action], { className: 'btn__icon' }) : null, text);
+
+export class ControlsView extends Emitter {
+  #root;
+  #els = {};
+
+  constructor(root) {
+    super();
+    this.#root = root;
+    this.#build();
+    root.addEventListener('change', (event) => this.#onChange(event));
+    root.addEventListener('click', (event) => {
+      const action = event.target.closest('[data-action]')?.dataset.action;
+      if (action) this.emit('action', action);
+    });
+  }
+
+  #build() {
+    const modeHint = h('p', { class: 'field__hint', id: 'mode-hint', 'aria-live': 'polite' });
+    const customChip = h('span', { class: 'chip', text: 'Custom', hidden: true });
+    const beginnerNote = h('p', {
+      class: 'panel__note',
+      hidden: true,
+      text: 'Beginner mode uses a fixed board, so the rules are paused. Pick another mode to use them.',
+    });
+    this.#root.replaceChildren(
+      fold({ id: 'setup-title', title: 'Board setup', open: true },
+        h('fieldset', { class: 'field' },
+          h('legend', { text: 'Players' }),
+          segmented('players', Object.values(BOARD_SPECS).map((spec) => ({ value: spec.id, text: spec.label })), 'Players')),
+        h('fieldset', { class: 'field' },
+          h('legend', {}, 'Mode ', customChip),
+          segmented('mode', MODE_CHOICES.map((id) => ({ value: id, text: MODES[id].label, art: MODE_ART[id] })), 'Mode'),
+          modeHint),
+        h('div', { class: 'switch-list' },
+          toggle({ name: 'animations', label: 'Animations', help: 'The sheep deals every new board. Turn off for instant changes.' }))),
+      fold({ id: 'rules-title', title: 'Fair-play rules' },
+        h('p', { class: 'panel__lead', text: 'Switch any rule on or off. The board rebuilds with the same seed.' }),
+        h('div', { class: 'switch-list' }, RULES.map((rule) => toggle({ name: `rule:${rule.id}`, label: rule.label, help: rule.help }))),
+        beginnerNote),
+      fold({ id: 'tokens-title', title: 'Number tokens' },
+        h('div', { class: 'switch-list' },
+          toggle({ name: 'hideNumbers', label: 'Hide numbers', help: 'Tokens start face down. Tap one to flip it.' }),
+          toggle({ name: 'showPips', label: 'Show probability dots', help: 'More dots means the number is rolled more often.' })),
+        h('div', { class: 'btn-row' },
+          button('reveal-next', 'Flip one', { title: 'Flip a random hidden token' }),
+          button('reveal-all', 'Flip all', { title: 'Flip every token' }),
+          button('hide-all', 'Hide all'))),
+    );
+
+    this.#els = {
+      players: [...this.#root.querySelectorAll('input[name="players"]')],
+      modes: [...this.#root.querySelectorAll('input[name="mode"]')],
+      rules: Object.fromEntries(RULES.map((rule) => [rule.id, this.#root.querySelector(`input[name="rule:${rule.id}"]`)])),
+      hideNumbers: this.#root.querySelector('input[name="hideNumbers"]'),
+      showPips: this.#root.querySelector('input[name="showPips"]'),
+      animations: this.#root.querySelector('input[name="animations"]'),
+      revealNext: this.#root.querySelector('[data-action="reveal-next"]'),
+      revealAll: this.#root.querySelector('[data-action="reveal-all"]'),
+      hideAll: this.#root.querySelector('[data-action="hide-all"]'),
+      modeHint,
+      customChip,
+      beginnerNote,
+    };
+  }
+
+  #onChange(event) {
+    const { name, value, checked } = event.target;
+    if (name === 'players') this.emit('players', value);
+    else if (name === 'mode') this.emit('mode', value);
+    else if (name?.startsWith('rule:')) this.emit('rule', { id: name.slice(5), value: checked });
+    else if (name === 'hideNumbers' || name === 'showPips' || name === 'animations') this.emit(name, checked);
+  }
+
+  /**
+   * @param {{ settings, hiddenCount: number, tokenCount: number }} props
+   */
+  render({ settings, hiddenCount, tokenCount }) {
+    const els = this.#els;
+    const fixed = Boolean(MODES[settings.mode]?.fixedLayout);
+    els.players.forEach((input) => { input.checked = input.value === settings.specId; });
+    els.modes.forEach((input) => { input.checked = input.value === settings.mode; });
+    els.customChip.hidden = settings.mode !== 'custom';
+    els.modeHint.textContent = MODES[settings.mode].description;
+    Object.entries(els.rules).forEach(([id, input]) => {
+      input.checked = Boolean(settings.rules[id]) && !fixed;
+      input.disabled = fixed;
+    });
+    els.beginnerNote.hidden = !fixed;
+    els.hideNumbers.checked = settings.hideNumbers;
+    els.showPips.checked = settings.showPips;
+    els.animations.checked = settings.animations;
+    els.revealNext.disabled = hiddenCount === 0;
+    els.revealAll.disabled = hiddenCount === 0;
+    els.hideAll.disabled = hiddenCount === tokenCount;
+  }
+}

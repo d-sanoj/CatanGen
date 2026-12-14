@@ -1,0 +1,59 @@
+/* Design tokens: the sheep palette, taken from the logo (honey hex, wool, bark outline, blush). */
+:root {
+  /* The sea stays on the board itself. */
+  --sea-950: #0d2c44;
+  --sea-900: #123d5c;
+  --sea-700: #1d5f8f;
+  --sea-500: #2b76ab;
+  --sea-300: #7ab8e0;
+
+  --cream: #fff6e4;
+  --wool: #fffdf6;
+  --wool-2: #fcf3df;
+  --wool-3: #f4e4c3;
+
+  --honey-light: #f9cd85;
+  --honey: #f0a94e;
+  --honey-dark: #d8842e;
+
+  --bark: #5a321c;
+  --bark-soft: #7a4a2a;
+  --blush: #f4a3a0;
+  --peach: #f8dcc2;
+
+  --meadow: #7caa4b;
+  --meadow-dark: #5a8733;
+  --meadow-light: #cfe3a9;
+
+  /* Older names, now in the sheep colours, so every component follows. */
+  --parchment: var(--wool);
+  --parchment-2: var(--wool-2);
+  --parchment-3: var(--wool-3);
+  --ink: #4a2c18;
+  --ink-soft: #7d5c43;
+  --wood-900: var(--bark);
+  --wood-700: #8a5a2e;
+  --wood-500: #b07a40;
+  --wood-300: #ddb173;
+  --gold: var(--honey);
+  --gold-dark: var(--honey-dark);
+  --red: #b3261e;
+  --green: var(--meadow-dark);
+  --amber: #b97b10;
+
+  --outline: 2.5px solid var(--bark);
+  --radius: 24px;
+  --radius-small: 12px;
+  --shadow: 0 14px 30px rgb(122 74 34 / 0.22);
+  --shadow-small: 0 4px 0 rgb(90 50 28 / 0.22), 0 10px 22px rgb(122 74 34 / 0.12);
+
+  --font-display: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Quicksand", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-ui: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* A puff of wool, drawn here, used as a small decoration. */
+  --wool-puff: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 28'%3E%3Cpath d='M9 24a6 6 0 0 1-1-12 7 7 0 0 1 11-6 7 7 0 0 1 12 3 6 6 0 0 1 2 11 5 5 0 0 1-6 4z' fill='%23fffdf6' stroke='%235a321c' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --flip-ms: 170ms;
+}
