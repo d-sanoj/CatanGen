@@ -1,7 +1,7 @@
 /**
  * Short, polite status messages ("Link copied"), with an optional button such as Undo.
  */
-import { h } from '../utils/dom.js?v=202612142200';
+import { h } from '../utils/dom.js?v=202612170556';
 
 export class ToastView {
   #root;

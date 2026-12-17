@@ -1,8 +1,8 @@
 /**
  * One line of board details that only appears on paper.
  */
-import { BOARD_SPECS } from '../config/constants.js?v=202612142200';
-import { MODES } from '../config/rules.js?v=202612142200';
+import { BOARD_SPECS } from '../config/constants.js?v=202612170556';
+import { MODES } from '../config/rules.js?v=202612170556';
 
 export class PrintSummaryView {
   #root;

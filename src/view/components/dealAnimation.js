@@ -26,7 +26,7 @@
 import {
   U, add, armTurn, buildDealer, clamp, dist, easeBack, easeIn, easeInOut, easeOut,
   lerp, makeRig, mul, pt, scatterSpots, sub, unit,
-} from './dealerRig.js?v=202612142200';
+} from './dealerRig.js?v=202612170556';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const STEP = 0.025; // seconds between samples
