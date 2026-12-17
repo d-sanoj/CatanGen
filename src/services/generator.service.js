@@ -15,7 +15,7 @@ import {
 import { RELAX_ORDER, RULE_IDS } from '../config/rules.js?v=202612142200';
 import { Board } from '../model/Board.js?v=202612142200';
 import { HexGrid } from '../model/HexGrid.js?v=202612142200';
-import { createRng } from './rng.service.js?v=202612142200';
+import { createRng, formatSeed, parseSeed } from './rng.service.js?v=202612142200';
 import { search } from './solver.service.js?v=202612142200';
 import { evaluateRules, resourceBounds } from './rules.service.js?v=202612142200';
 
@@ -27,6 +27,10 @@ export const KEEP = Object.freeze({
   numbers: ['terrains', 'harbors'], // reshuffle numbers only
   terrain: ['numbers', 'harbors'], // reshuffle terrain only (deserts stay put)
 });
+
+/** The letter each shuffle leaves in a seed (see parseSeed). */
+export const SHUFFLE_CODE = Object.freeze({ numbers: 'n', terrain: 't' });
+const PART_BY_CODE = Object.freeze({ n: 'numbers', t: 'terrain' });
 
 const zeroByTerrain = () => Object.fromEntries(RESOURCE_TERRAINS.map((t) => [t, 0]));
 const ruleSignature = (rules) => RULE_IDS.map((id) => (rules[id] ? 1 : 0)).join('');
@@ -199,4 +203,24 @@ export function generateBoard({ specId, rules, seed, base = null, keep = [] }) {
     active[next] = false;
     relaxed.push(next);
   }
+}
+
+/**
+ * Builds the board a seed stands for, replaying any shuffles in it, so a shuffled
+ * board's seed gives that same board again.
+ * @returns {{ board: Board, relaxed: string[] }}
+ */
+export function boardFromSeed({ specId, rules, seed }) {
+  const { base, steps } = parseSeed(seed);
+  let result = generateBoard({ specId, rules, seed: base });
+  steps.forEach(({ code }, i) => {
+    result = generateBoard({
+      specId,
+      rules,
+      seed: formatSeed(base, steps.slice(0, i + 1)),
+      base: result.board,
+      keep: KEEP[PART_BY_CODE[code]],
+    });
+  });
+  return result;
 }

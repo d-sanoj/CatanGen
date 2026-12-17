@@ -54,9 +54,10 @@ CatanGen is a free, fan-made tool that lays out the island for you. Pick a mode,
 - **Two board sizes:** 19 hexes for 3–4 players and 30 hexes for 5–6 players.
 - **Painted sea frame:** the 3–4 player board sits in a hand-painted sea frame with its nine harbors painted on, so the harbors never move. The 5–6 player board draws its own sea and places its own harbors.
 - **Shuffle one part:** keep the board and reshuffle only the numbers, or only the resources.
-- **Hidden numbers:** tokens can start face down and be flipped at the table. See [Fair-play number hide](#fair-play-number-hide).
+- **Hidden numbers:** press **Hide numbers** beside **New board** and tokens start face down, to be flipped at the table. See [Fair-play number hide](#fair-play-number-hide).
 - **Balance panel:** a score from 0 to 100 with a grade (Excellent, Balanced, Uneven or Wild), the dice share of each resource, the strongest starting spots and a check of every rule. A sheep reacts to the result: it sleeps while numbers are hidden, celebrates a good board and thinks hard about a weak one.
-- **Seeds and sharing:** every board has a friendly seed like `windy-harbor-27`. The same seed and settings always give the same board, and you can type any word as a seed. **Share → Copy link** gives a link that opens the exact board, settings included.
+- **Seeds and sharing:** every board has a friendly seed like `windy-harbor-27`. The same seed and settings always give the same board, and you can type any word as a seed. Shuffling one part adds to the seed (`windy-harbor-27-n1` is its first numbers shuffle, `-t1` its first resources shuffle), so the seed always builds the board you see. **Share → Copy link** gives a link that opens the exact board, settings included.
+- **Back to an earlier board:** every new board gets its own step in the browser's history, so Back and Forward move between boards, settings and flipped numbers included.
 - **Save and print:** download the board as a PNG, or print it with a one-line summary (size, mode, seed and balance score).
 - **Animations switch:** turn it off for instant changes. With reduced motion on, the board simply fades in.
 - **Everywhere:** painted tile art for every resource, probability dots, red 6s and 8s, and support for phones, the keyboard and screen readers. Your settings are remembered for next time.
@@ -73,14 +74,15 @@ CatanGen is a free, fan-made tool that lays out the island for you. Pick a mode,
 
 ## Fair-play number hide
 
-Turn on **Hide numbers** under *Number tokens*, and every number token starts face down.
+Press **Hide numbers** beside **New board** (or use the switch under *Number tokens*), and every number token starts face down.
 
-- **Tap a token** to flip it with a coin-flip, or use **Flip one**, **Flip all** and **Hide all**.
+- **Tap anywhere on a hex** to flip its token with a coin-flip, or use **Flip one**, **Flip all** and **Hide all**. Flipping them all by accident can be undone for a few seconds.
+- **The game survives a reload:** the numbers you have flipped stay flipped if the page reloads, for example after a phone locks.
 - **The sheep dealer helps:** its hoof taps a hidden token to flip it, and revealing them all is one sweep that flips them in a wave.
 - **No peeking from the stats:** while any token is face down, the balance panel keeps the resource odds and the strongest spots covered, and the score sheep takes a nap.
 - **The deal gives nothing away:** when the sheep deals a hidden board, the numbers it moves around all lie face down, so nobody can follow where a number ends up.
 - **The fair-play rules still apply** to hidden boards, so the board underneath is just as balanced.
-- **Saved PNGs keep hidden tokens face down**, and share links remember that the numbers were hidden, so a shared board opens face down too.
+- **Saved PNGs keep hidden tokens face down**, and share links remember that the numbers were hidden, so a shared board opens face down for anyone you send it to.
 
 ## How the generator works
 

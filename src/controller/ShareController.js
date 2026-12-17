@@ -29,7 +29,7 @@ export class ShareController {
       return;
     }
     if (isFixedLayout(this.#store.getState().settings)) {
-      this.#store.dispatch({ type: Actions.SETTINGS_CHANGED, patch: { mode: 'fair' } });
+      this.#store.dispatch({ type: Actions.SETTINGS_CHANGED, patch: { mode: 'fair' }, rebuilds: true });
     }
     this.#board.generate({ seed });
   }

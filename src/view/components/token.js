@@ -4,6 +4,7 @@
  */
 import { isRedNumber, pipsOf } from '../../config/constants.js?v=202612142200';
 import { s } from '../../utils/dom.js?v=202612142200';
+import { hexPoints } from './geometry.js?v=202612142200';
 
 const RADIUS = 31;
 const PIP_GAP = 7;
@@ -51,6 +52,8 @@ export function createToken({ index, number, x, y }) {
     transform: `translate(${x} ${y})`,
     'data-index': index,
   },
+  // The whole hex takes the tap: on a phone the token alone is far too small (see board.css).
+  s('polygon', { class: 'token__hit', points: hexPoints(), fill: 'none' }),
   s('circle', { cy: 3, r: RADIUS + 1, fill: '#1c1208', opacity: 0.35 }),
   s('circle', { class: 'token__focus', r: RADIUS + 6, fill: 'none', stroke: '#ffd166', 'stroke-width': 4 }),
   front,

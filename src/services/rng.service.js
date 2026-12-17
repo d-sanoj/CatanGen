@@ -74,7 +74,40 @@ export function randomSeed() {
   return `${first[cryptoInt(first.length)]}-${second[cryptoInt(second.length)]}-${10 + cryptoInt(90)}`;
 }
 
-/** Trims user-typed seeds to a safe, shareable form. */
+const BASE_SEED_LENGTH = 40;
+const SHUFFLED_SEED = /^(.+?)-((?:[nt][1-9]\d{0,3})+)$/;
+
+/**
+ * Splits a shuffled board's seed into the board it started from and its shuffles.
+ * "windy-harbor-27-n2t1" is windy-harbor-27, then numbers shuffle 2, then resources shuffle 1.
+ * @returns {{ base: string, steps: { code: 'n'|'t', count: number }[] }}
+ */
+export function parseSeed(seed) {
+  const match = SHUFFLED_SEED.exec(seed);
+  if (!match) return { base: seed, steps: [] };
+  const steps = [...match[2].matchAll(/([nt])(\d+)/g)].map(([, code, count]) => ({ code, count: Number(count) }));
+  return { base: match[1], steps };
+}
+
+export const formatSeed = (base, steps) =>
+  (steps.length ? `${base}-${steps.map(({ code, count }) => `${code}${count}`).join('')}` : base);
+
+/**
+ * The seed for shuffling one more part of `seed`'s board. Shuffling the same part again
+ * counts up instead of growing the seed, since it replaces the last shuffle.
+ * @param {'n'|'t'} code  n = numbers, t = resources (terrain)
+ */
+export function nextShuffleSeed(seed, code) {
+  const { base, steps } = parseSeed(seed);
+  const last = steps.at(-1);
+  return last?.code === code
+    ? formatSeed(base, [...steps.slice(0, -1), { code, count: last.count + 1 }])
+    : formatSeed(base, [...steps, { code, count: 1 }]);
+}
+
+/** Trims user-typed seeds to a safe, shareable form. The shuffles at the end are never cut off. */
 export function normalizeSeed(text) {
-  return String(text ?? '').trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9_-]/g, '').slice(0, 40);
+  const clean = String(text ?? '').trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9_-]/g, '');
+  const { base, steps } = parseSeed(clean);
+  return formatSeed(base.slice(0, BASE_SEED_LENGTH), steps);
 }

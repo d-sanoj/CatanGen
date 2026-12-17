@@ -74,6 +74,11 @@
 .btn--wood:hover:not(:disabled) { background: linear-gradient(180deg, #fff, var(--peach)); }
 .btn--wood:active:not(:disabled) { box-shadow: inset 0 -1px 0 var(--wool-3), 0 1px 0 var(--bark); }
 
+.btn--wood[aria-pressed="true"]:not(:disabled) {
+  background: linear-gradient(180deg, var(--honey-light), var(--honey));
+  box-shadow: inset 0 2px 4px rgb(90 50 28 / 0.35), 0 1px 0 var(--bark);
+}
+
 .btn--primary {
   color: var(--bark);
   background: linear-gradient(180deg, var(--honey-light), var(--honey) 60%, var(--honey-dark));
@@ -90,6 +95,18 @@
 .action-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .action-bar .btn--primary { flex: 1 1 200px; max-width: 280px; }
 .action-bar .btn--wood { flex: 0 1 auto; min-height: 52px; }
+/* All four on one row when the desktop board column is narrow (.stage is the container, see layout.css). */
+@container (max-width: 800px) {
+  .action-bar { gap: 8px; }
+  .action-bar .btn { padding-inline: 12px; }
+  .action-bar .btn--primary { flex-basis: 140px; }
+  .action-bar .btn__prefix { display: none; }
+}
+/* Phones: two by two, so the bar stays short over the board. */
+@media (max-width: 520px) {
+  .action-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .action-bar .btn { max-width: none; padding-inline: 8px; white-space: nowrap; }
+}
 
 /* Segmented control -------------------------------------------------------- */
 .segmented {
@@ -143,7 +160,7 @@
 /* Inputs ------------------------------------------------------------- */
 .seed-form { display: flex; align-items: center; gap: 8px; }
 .seed-form__label { font: 800 0.85rem var(--font-ui); color: var(--bark); }
-.seed-form__input { flex: 0 1 11rem; width: 11rem; min-height: 36px; padding: 6px 12px; font-size: 0.85rem; }
+.seed-form__input { flex: 0 1 15rem; width: 15rem; min-height: 36px; padding: 6px 12px; font-size: 0.85rem; }
 
 /* The Share pop-up: one big row per way to share. */
 .share-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -200,6 +217,12 @@
   border: var(--outline); box-shadow: 0 4px 0 var(--bark), var(--shadow);
   animation: toast-in 260ms var(--bounce);
 }
+.toast__action {
+  margin-left: 12px; padding: 4px 14px; border-radius: 999px; border: 2px solid var(--bark);
+  background: var(--honey-light); color: var(--bark); font: inherit; font-weight: 800;
+  cursor: pointer; pointer-events: auto;
+}
+.toast__action:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .toast--warn { background: #ffe1d6; }
 .toast.is-leaving { animation: toast-out 220ms var(--ease) forwards; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(12px); } }

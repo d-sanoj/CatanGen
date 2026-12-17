@@ -10,6 +10,7 @@ export const Actions = Object.freeze({
   TOKEN_REVEALED: 'tokens/revealed',
   TOKENS_REVEALED_ALL: 'tokens/revealedAll',
   TOKENS_HIDDEN_ALL: 'tokens/hiddenAll',
+  TOKENS_HIDDEN_AGAIN: 'tokens/hiddenAgain',
 });
 
 const EMPTY = Object.freeze([]);
@@ -43,6 +44,9 @@ export function appReducer(state, action) {
       return state.board
         ? Object.freeze({ ...state, hidden: Object.freeze(state.board.tokenIndices()) })
         : state;
+
+    case Actions.TOKENS_HIDDEN_AGAIN:
+      return Object.freeze({ ...state, hidden: Object.freeze([...action.hidden]) });
 
     default:
       return state;

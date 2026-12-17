@@ -163,6 +163,7 @@ export class BoardView extends Emitter {
       const hidden = token.classList.contains('is-hidden');
       token.querySelector(hidden ? '.token__front' : '.token__back')?.remove();
       token.querySelector('.token__focus')?.remove();
+      token.querySelector('.token__hit')?.remove();
       if (hidePips) token.querySelector('.token__pips')?.remove();
     });
     clone.removeAttribute('class');

@@ -16,19 +16,22 @@ export class SettingsController {
     this.#store.dispatch({ type: Actions.SETTINGS_CHANGED, patch });
   }
 
-  setPlayers(specId) {
-    this.#change({ specId });
+  /** A change that needs a new board, built from the same seed. */
+  #rebuild(patch) {
+    this.#store.dispatch({ type: Actions.SETTINGS_CHANGED, patch, rebuilds: true });
     this.#board.generate({ seed: this.#store.getState().seed });
+  }
+
+  setPlayers(specId) {
+    this.#rebuild({ specId });
   }
 
   setMode(mode) {
-    this.#change({ mode });
-    this.#board.generate({ seed: this.#store.getState().seed });
+    this.#rebuild({ mode });
   }
 
   setRule(id, value) {
-    this.#change({ rules: { [id]: value } });
-    this.#board.generate({ seed: this.#store.getState().seed });
+    this.#rebuild({ rules: { [id]: value } });
   }
 
   setHideNumbers(hideNumbers) {
@@ -46,8 +49,8 @@ export class SettingsController {
     this.#change({ animations });
   }
 
-  /** Restores settings from a link or storage without touching the board. */
+  /** Restores settings from a link or history; the caller loads the board that goes with them. */
   restore(patch) {
-    this.#change(patch);
+    this.#store.dispatch({ type: Actions.SETTINGS_CHANGED, patch, rebuilds: true });
   }
 }
