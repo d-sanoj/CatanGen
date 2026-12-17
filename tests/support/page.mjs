@@ -33,7 +33,8 @@ function siteFetch(win, outside) {
   };
 }
 
-export async function openPage({ hash = '', storage = null } = {}) {
+/** `state` is the history entry's state, which a browser keeps when the page is reloaded. */
+export async function openPage({ hash = '', storage = null, state = null } = {}) {
   const errors = [];
   const outside = [];
   const virtualConsole = new VirtualConsole();
@@ -46,6 +47,7 @@ export async function openPage({ hash = '', storage = null } = {}) {
   const dom = new JSDOM(HTML, { url: `${ORIGIN}/${hash ? `#${hash}` : ''}`, pretendToBeVisual: true, virtualConsole });
   const win = dom.window;
   if (storage) Object.entries(storage).forEach(([k, v]) => win.localStorage.setItem(k, v));
+  if (state) win.history.replaceState(state, '');
   win.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
   const printed = [];
   win.print = () => printed.push(Date.now());

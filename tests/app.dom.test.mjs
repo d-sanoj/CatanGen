@@ -894,3 +894,233 @@ pageTest('the dealer sheep is clipped to the board panel, so it never shows past
     page.close();
   }
 });
+
+const buildSeed = (page, text) => {
+  page.$('#seed-input').value = text;
+  page.$('.seed-form').dispatchEvent(new page.win.Event('submit', { bubbles: true, cancelable: true }));
+};
+const boardJson = (page) => JSON.stringify(page.state.board.toJSON());
+/** Presses Back (or Forward) and waits for the browser to get there. */
+const go = async (page, delta) => {
+  page.win.history.go(delta);
+  await page.wait(50);
+};
+
+pageTest('Hide numbers sits beside New board and matches the sidebar switch', async () => {
+  const page = await openPage();
+  try {
+    const actions = page.$$('#actions [data-action]').map((b) => b.dataset.action);
+    assert.deepEqual(actions, ['generate', 'toggle-hide', 'reshuffle-numbers', 'reshuffle-terrain']);
+    const button = page.$('#actions [data-action="toggle-hide"]');
+    assert.equal(button.getAttribute('aria-pressed'), 'false');
+    page.click(button);
+    assert.equal(button.getAttribute('aria-pressed'), 'true');
+    assert.equal(page.$('input[name="hideNumbers"]').checked, true);
+    assert.equal(page.hiddenTokens().length, page.tokens().length);
+    page.click('[data-action="generate"]');
+    assert.equal(page.hiddenTokens().length, page.tokens().length, 'the next board starts face down');
+    page.set('input[name="mode"][value="beginner"]');
+    assert.equal(button.disabled, false, 'it works on the starter board too');
+    page.click(button);
+    assert.equal(page.hiddenTokens().length, 0);
+    assert.deepEqual(page.errors, []);
+  } finally { page.close(); }
+});
+
+pageTest('a stray tap that shows every number can be undone', async () => {
+  const page = await openPage();
+  try {
+    page.click('[data-action="toggle-hide"]');
+    page.click('[data-action="reveal-next"]');
+    page.click('[data-action="reveal-next"]');
+    const game = [...page.state.hidden];
+    for (const action of ['toggle-hide', 'reveal-all']) {
+      page.click(`[data-action="${action}"]`);
+      assert.equal(page.hiddenTokens().length, 0);
+      page.click('.toast__action');
+      assert.deepEqual([...page.state.hidden], game, `${action}: the same tokens are face down again`);
+      assert.equal(page.state.settings.hideNumbers, true);
+      assert.equal(page.$('.toast__action'), null, 'the message goes away');
+    }
+    // Undo belongs to the board it was shown for.
+    page.click('[data-action="reveal-all"]');
+    page.click('[data-action="generate"]');
+    const { hidden } = page.state;
+    page.click('.toast__action');
+    assert.equal(page.state.hidden, hidden);
+    assert.deepEqual(page.errors, []);
+  } finally { page.close(); }
+});
+
+pageTest('flipped numbers survive a reload, and a shared link still opens face down', async () => {
+  const page = await openPage();
+  let hash;
+  let state;
+  let saved;
+  let game;
+  try {
+    page.click('[data-action="toggle-hide"]');
+    page.click(page.hiddenTokens()[3].querySelector('.token__hit'));
+    page.click(page.hiddenTokens()[7].querySelector('.token__hit'));
+    game = [...page.state.hidden];
+    assert.equal(game.length, page.tokens().length - 2);
+    hash = page.win.location.hash.slice(1);
+    state = page.win.history.state;
+    await page.wait(250);
+    saved = page.win.localStorage.getItem(STORAGE_KEY);
+  } finally { page.close(); }
+
+  const open = async (options, check) => {
+    const next = await openPage({ hash, ...options });
+    try {
+      check(next);
+      assert.deepEqual(next.errors, []);
+    } finally { next.close(); }
+  };
+  await open({ state }, (p) => assert.deepEqual([...p.state.hidden], game, 'reload'));
+  await open({ storage: { [STORAGE_KEY]: saved } }, (p) => assert.deepEqual([...p.state.hidden], game, 'reopened in this browser'));
+  await open({}, (p) => assert.equal(p.hiddenTokens().length, p.tokens().length, 'someone else opens the link'));
+  await open({ state: { hidden: [999, 'x', game[0]] } }, (p) => assert.deepEqual([...p.state.hidden], [game[0]], 'bad data is dropped'));
+  const other = JSON.stringify({ ...JSON.parse(saved), board: generateBoard({ specId: 'standard', rules: MODES.fair.rules, seed: 'other' }).board });
+  await open({ storage: { [STORAGE_KEY]: other } }, (p) => assert.equal(p.hiddenTokens().length, p.tokens().length, 'another board was saved'));
+});
+
+pageTest('a shuffled board keeps a seed that builds it again', async () => {
+  const page = await openPage();
+  try {
+    buildSeed(page, 'windy-harbor-27');
+    const seen = [];
+    for (const [action, seed] of [
+      ['reshuffle-numbers', 'windy-harbor-27-n1'],
+      ['reshuffle-numbers', 'windy-harbor-27-n2'],
+      ['reshuffle-terrain', 'windy-harbor-27-n2t1'],
+      ['reshuffle-numbers', 'windy-harbor-27-n2t1n1'],
+    ]) {
+      page.click(`[data-action="${action}"]`);
+      assert.equal(page.state.seed, seed);
+      assert.equal(page.$('#seed-input').value, seed);
+      assert.equal(new URLSearchParams(page.win.location.hash.slice(1)).get('s'), seed);
+      seen.push([seed, boardJson(page)]);
+    }
+    for (const [seed, json] of seen) {
+      page.click('[data-action="generate"]');
+      buildSeed(page, seed);
+      assert.equal(boardJson(page), json, `${seed} builds the board that was shown`);
+    }
+    // Still true after changing the rules and the board size.
+    page.set('input[name="mode"][value="random"]');
+    page.set('input[name="players"][value="extended"]');
+    page.click('[data-action="reshuffle-terrain"]');
+    const { seed } = page.state;
+    const json = boardJson(page);
+    page.click('[data-action="generate"]');
+    buildSeed(page, seed);
+    assert.equal(boardJson(page), json);
+    assert.deepEqual(page.errors, []);
+  } finally { page.close(); }
+});
+
+pageTest('shuffling a board its seed cannot rebuild keeps the board and leaves the seed blank', async () => {
+  const page = await openPage();
+  let hash;
+  try {
+    hash = page.win.location.hash.slice(1).replace(/s=[^&]+/, 's=not-this-board');
+  } finally { page.close(); }
+  const old = await openPage({ hash });
+  try {
+    const { terrains } = old.state.board;
+    old.click('[data-action="reshuffle-numbers"]');
+    assert.deepEqual(old.state.board.terrains, terrains);
+    assert.equal(old.state.seed, null);
+  } finally { old.close(); }
+});
+
+pageTest('Back and Forward step through boards with their settings and flipped numbers', async () => {
+  const page = await openPage();
+  try {
+    const { history } = page.win;
+    const start = history.length;
+    const first = boardJson(page);
+    assert.equal(start, 1, 'the first board adds no entry');
+
+    page.click('[data-action="toggle-hide"]');
+    page.click('[data-action="reveal-next"]');
+    const game = [...page.state.hidden];
+    assert.equal(history.length, start, 'flipping adds no entry');
+
+    page.click('[data-action="generate"]');
+    const second = boardJson(page);
+    page.set('input[name="mode"][value="random"]');
+    page.set('input[name="players"][value="extended"]');
+    const last = boardJson(page);
+    assert.equal(history.length, start + 3, 'one entry per new board');
+
+    await go(page, -2);
+    assert.equal(boardJson(page), second);
+    assert.equal(page.state.settings.mode, 'fair', 'the settings it was built with come back');
+    assert.equal(page.state.settings.specId, 'standard');
+    await go(page, -1);
+    assert.equal(boardJson(page), first);
+    assert.deepEqual([...page.state.hidden], game, 'the game is as it was left');
+    await go(page, 3);
+    assert.equal(boardJson(page), last);
+    assert.equal(page.state.settings.mode, 'random');
+    assert.equal(history.length, start + 3, 'moving around adds nothing');
+    assert.deepEqual(page.toasts(), [], 'no "shared board" message');
+    assert.deepEqual(page.errors, []);
+  } finally { page.close(); }
+});
+
+pageTest('shuffling again after Back gives a board not seen yet', async () => {
+  const page = await openPage();
+  try {
+    buildSeed(page, 'calm-cove-11');
+    page.click('[data-action="reshuffle-numbers"]');
+    const disliked = boardJson(page);
+    await go(page, -1);
+    assert.equal(page.state.seed, 'calm-cove-11');
+    page.click('[data-action="reshuffle-numbers"]');
+    assert.equal(page.state.seed, 'calm-cove-11-n2');
+    assert.notEqual(boardJson(page), disliked);
+  } finally { page.close(); }
+});
+
+pageTest('a link pasted into the address bar opens face down, and Back leaves it', async () => {
+  const page = await openPage();
+  try {
+    const first = boardJson(page);
+    page.click('[data-action="toggle-hide"]');
+    const linked = page.win.location.hash;
+    page.click('[data-action="reveal-next"]');
+    page.click('[data-action="generate"]');
+    const second = boardJson(page);
+    page.win.location.hash = linked;
+    await page.wait(50);
+    assert.equal(boardJson(page), first);
+    assert.equal(page.hiddenTokens().length, page.tokens().length);
+    assert.ok(page.toasts().some((t) => /Loaded the shared board/.test(t)));
+    await go(page, -1);
+    assert.equal(boardJson(page), second);
+
+    // A broken link is replaced by its fresh board, so Back doesn't get stuck on it.
+    page.win.location.hash = 'b=broken';
+    await page.wait(50);
+    assert.ok(page.toasts().some((t) => /couldn.t be read/.test(t)));
+    await go(page, -1);
+    assert.equal(boardJson(page), second);
+    assert.deepEqual(page.errors, []);
+  } finally { page.close(); }
+});
+
+pageTest('the whole hex flips a hidden number, and exports leave the tap area out', async () => {
+  const page = await openPage();
+  try {
+    const hit = page.$('#board .token .token__hit');
+    const xs = hit.getAttribute('points').split(' ').map((p) => Number(p.split(',')[0]));
+    assert.ok(Math.max(...xs) - Math.min(...xs) > 170, 'as wide as the hex');
+    page.click('[data-action="toggle-hide"]');
+    page.click(hit);
+    assert.equal(hit.closest('.token').classList.contains('is-hidden'), false);
+    assert.equal(page.app.views.board.snapshot().querySelector('.token__hit'), null);
+  } finally { page.close(); }
+});

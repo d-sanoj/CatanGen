@@ -1,5 +1,5 @@
 /**
- * The main actions under the board: a new board and the two partial reshuffles.
+ * The main actions under the board: a new board, hiding the numbers and the two partial reshuffles.
  */
 import { ACTION_ART } from '../config/art.js?v=202612142200';
 import { Emitter } from '../utils/Emitter.js?v=202612142200';
@@ -8,8 +8,9 @@ import { artImage } from './components/artImage.js?v=202612142200';
 
 const ACTIONS = Object.freeze([
   { action: 'generate', text: 'New board', key: 'G', variant: 'primary', title: 'Build a brand new board' },
-  { action: 'reshuffle-numbers', text: 'Numbers', key: 'N', title: 'Reshuffle only the number tokens' },
-  { action: 'reshuffle-terrain', text: 'Resources', key: 'T', title: 'Reshuffle only the resources; numbers and desert stay' },
+  { action: 'toggle-hide', text: 'Hide numbers', title: 'Turn every number face down, to flip at the table' },
+  { action: 'reshuffle-numbers', prefix: 'Shuffle ', text: 'Numbers', key: 'N', title: 'Reshuffle only the number tokens' },
+  { action: 'reshuffle-terrain', prefix: 'Shuffle ', text: 'Resources', key: 'T', title: 'Reshuffle only the resources; numbers and desert stay' },
 ]);
 
 export class ActionBarView extends Emitter {
@@ -18,7 +19,7 @@ export class ActionBarView extends Emitter {
   constructor(root) {
     super();
     root.replaceChildren(
-      ...ACTIONS.map(({ action, text, key, variant = 'wood', title }) => h('button', {
+      ...ACTIONS.map(({ action, text, key, prefix, variant = 'wood', title }) => h('button', {
         type: 'button',
         class: `btn btn--${variant}${variant === 'primary' ? ' btn--large' : ''}`,
         'data-action': action,
@@ -26,7 +27,7 @@ export class ActionBarView extends Emitter {
         'aria-keyshortcuts': key,
       },
       artImage(ACTION_ART[action], { className: 'btn__icon', size: variant === 'primary' ? 30 : 26 }),
-      variant === 'primary' ? text : h('span', {}, h('span', { class: 'btn__prefix', text: 'Shuffle ' }), text))),
+      prefix ? h('span', {}, h('span', { class: 'btn__prefix', text: prefix }), text) : text)),
     );
     this.#buttons = [...root.querySelectorAll('button')];
     root.addEventListener('click', (event) => {
@@ -35,9 +36,11 @@ export class ActionBarView extends Emitter {
     });
   }
 
-  render({ fixedLayout }) {
+  render({ fixedLayout, hideNumbers }) {
     this.#buttons.forEach((btn) => {
-      if (btn.dataset.action !== 'generate') btn.disabled = fixedLayout;
+      const { action } = btn.dataset;
+      if (action === 'toggle-hide') btn.setAttribute('aria-pressed', String(hideNumbers));
+      else if (action !== 'generate') btn.disabled = fixedLayout;
     });
   }
 }

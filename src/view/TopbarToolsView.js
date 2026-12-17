@@ -31,7 +31,6 @@ export class TopbarToolsView extends Emitter {
       name: 'seed',
       autocomplete: 'off',
       spellcheck: 'false',
-      maxlength: 40,
       placeholder: 'any word',
       title: 'The seed of this board. Type another and press Build.',
     });

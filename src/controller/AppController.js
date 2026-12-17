@@ -7,10 +7,10 @@ import { Board } from '../model/Board.js?v=202612142200';
 import { createStore } from '../model/Store.js?v=202612142200';
 import { isFixedLayout, sanitizeSettings } from '../model/Settings.js?v=202612142200';
 import { persistState } from '../middleware/persistState.js?v=202612142200';
-import { syncUrl } from '../middleware/syncUrl.js?v=202612142200';
+import { boardEntry, syncUrl } from '../middleware/syncUrl.js?v=202612142200';
 import { validateSettings } from '../middleware/validateSettings.js?v=202612142200';
 import { analyzeBoard } from '../services/fairness.service.js?v=202612142200';
-import { parseShareHash } from '../services/share.service.js?v=202612142200';
+import { encodeBoard, parseShareHash } from '../services/share.service.js?v=202612142200';
 import { createStorage } from '../services/storage.service.js?v=202612142200';
 import { ActionBarView } from '../view/ActionBarView.js?v=202612142200';
 import { BoardView } from '../view/BoardView.js?v=202612142200';
@@ -32,6 +32,12 @@ const SHORTCUTS = Object.freeze({
   r: 'reveal-all',
   f: 'reveal-next',
 });
+
+/** The face-down tokens in saved data, minus anything that isn't a token on this board. */
+const hiddenOn = (board, list) => {
+  const tokens = new Set(board.tokenIndices());
+  return Array.isArray(list) ? list.filter((i) => tokens.has(i)) : [];
+};
 
 export class AppController {
   #doc;
@@ -83,10 +89,22 @@ export class AppController {
     this.#bindViews();
     this.#bindKeyboard();
     this.#store.subscribe((state) => this.#render(state));
-    this.#win.addEventListener('hashchange', () => this.#loadFromHash({ announce: true }));
+    this.#bindHistory();
 
-    if (!this.#loadFromHash({ announce: false }) && !this.#loadSaved(saved)) this.#board.generate();
+    const entry = boardEntry(this.#win.history.state);
+    if (!this.#loadFromHash({ entry, saved }) && !this.#loadSaved(saved)) this.#board.generate();
     this.#render(this.#store.getState());
+  }
+
+  /** Back and Forward return to a board as it was left; a link pasted into the address bar opens fresh. */
+  #bindHistory() {
+    this.#win.addEventListener('popstate', (event) => {
+      const entry = boardEntry(event.state);
+      if (entry) this.#loadFromHash({ entry });
+    });
+    this.#win.addEventListener('hashchange', () => {
+      if (!boardEntry(this.#win.history.state)) this.#loadFromHash({ announce: true });
+    });
   }
 
   #bindViews() {
@@ -148,6 +166,7 @@ export class AppController {
       'reveal-next': () => this.#board.revealNext(),
       'reveal-all': () => this.#board.revealAll(),
       'hide-all': () => this.#settings.setHideNumbers(true),
+      'toggle-hide': () => this.#settings.setHideNumbers(!this.state.settings.hideNumbers),
       share: () => this.#share.copyLink(),
       export: () => this.#share.exportPng(),
       print: () => this.#share.print(),
@@ -170,8 +189,11 @@ export class AppController {
     });
   }
 
-  /** Returns true when the hash held a board (valid or not) and was handled. */
-  #loadFromHash({ announce }) {
+  /**
+   * Returns true when the hash held a board (valid or not) and was handled.
+   * `entry` (the history entry's state) and `saved` (the last visit) say which tokens were already flipped.
+   */
+  #loadFromHash({ announce = false, entry = null, saved = null }) {
     const shared = parseShareHash(this.#win.location.hash);
     if (!shared) return false;
     if (shared.invalid) {
@@ -180,18 +202,24 @@ export class AppController {
       return true;
     }
     this.#settings.restore(shared.settings);
-    const hidden = shared.settings.hideNumbers ? shared.board.tokenIndices() : [];
+    const hidden = shared.settings.hideNumbers ? this.#stillHidden(shared.board, { entry, saved }) : [];
     this.#board.load({ board: shared.board, seed: shared.seed, hidden });
     if (announce) this.#views.toast.show('Loaded the shared board.');
     return true;
   }
 
+  #stillHidden(board, { entry, saved }) {
+    if (entry) return hiddenOn(board, entry.hidden);
+    const last = saved?.settings?.hideNumbers && saved.board ? Board.fromJSON(saved.board) : null;
+    if (last && encodeBoard(last) === encodeBoard(board)) return hiddenOn(board, saved.hidden);
+    return board.tokenIndices();
+  }
+
   #loadSaved(saved) {
     const board = saved?.board ? Board.fromJSON(saved.board) : null;
     if (!board || board.specId !== this.#store.getState().settings.specId) return false;
-    const tokens = new Set(board.tokenIndices());
-    const hidden = Array.isArray(saved.hidden) ? saved.hidden.filter((i) => tokens.has(i)) : [];
-    this.#board.load({ board, seed: typeof saved.seed === 'string' ? saved.seed : null, hidden });
+    const seed = typeof saved.seed === 'string' ? saved.seed : null;
+    this.#board.load({ board, seed, hidden: hiddenOn(board, saved.hidden) });
     return true;
   }
 
@@ -217,7 +245,7 @@ export class AppController {
       board, hidden: this.#hiddenSet(hidden), hideMode: settings.hideNumbers, showPips: settings.showPips,
       animate: settings.animations,
     });
-    views.actions.render({ fixedLayout });
+    views.actions.render({ fixedLayout, hideNumbers: settings.hideNumbers });
     views.tools.render({ seed });
     views.controls.render({ settings, seed, hiddenCount: hidden.length, tokenCount: board.tokenIndices().length });
     views.stats.render({ analysis, numbersHidden: hidden.length > 0, relaxed, settings, fixedLayout });

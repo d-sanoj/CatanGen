@@ -25,7 +25,9 @@
 .token:focus { outline: none; }
 .token:focus-visible .token__focus { opacity: 1; }
 
-.token.is-interactive { cursor: pointer; }
+.token.is-interactive { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.token__hit { pointer-events: none; }
+.board-svg:not(.is-dealing) .token.is-interactive .token__hit { pointer-events: all; }
 .token.is-interactive .token__back { transition-property: transform, filter; }
 .token.is-interactive:hover .token__back { filter: brightness(1.18); }
 

@@ -12,6 +12,7 @@ export const ACTION_ART = Object.freeze({
   'reshuffle-terrain': 'icon-reshuffle-resources',
   'reveal-next': 'icon-reveal',
   'reveal-all': 'icon-reveal',
+  'toggle-hide': 'icon-reveal',
   share: 'icon-share',
   export: 'icon-save-png',
   print: 'icon-print',

@@ -10,6 +10,7 @@ const PERSISTED = new Set([
   Actions.TOKEN_REVEALED,
   Actions.TOKENS_REVEALED_ALL,
   Actions.TOKENS_HIDDEN_ALL,
+  Actions.TOKENS_HIDDEN_AGAIN,
 ]);
 
 export const persistState = (storage, { delay = 150 } = {}) => (store) => {

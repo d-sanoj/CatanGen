@@ -8,5 +8,5 @@ import { applySettingsPatch } from '../model/Settings.js?v=202612142200';
 export const validateSettings = (store) => (next) => (action) => {
   if (action.type !== Actions.SETTINGS_CHANGED) return next(action);
   const settings = applySettingsPatch(store.getState().settings, action.patch ?? {});
-  return next({ type: action.type, settings });
+  return next({ type: action.type, settings, rebuilds: action.rebuilds });
 };
