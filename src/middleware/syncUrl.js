@@ -5,8 +5,8 @@
  * Which tokens are still face down goes in the entry's state, not the link: a reload keeps
  * the game in progress, while anyone who opens the link still starts with every token hidden.
  */
-import { Actions } from '../model/appState.js?v=202612142200';
-import { buildShareHash } from '../services/share.service.js?v=202612142200';
+import { Actions } from '../model/appState.js?v=202612170556';
+import { buildShareHash } from '../services/share.service.js?v=202612170556';
 
 /** The state saved with a history entry, or null when the entry isn't one of ours. */
 export const boardEntry = (state) => (Array.isArray(state?.hidden) ? state : null);

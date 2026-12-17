@@ -2,7 +2,7 @@
  * Saves settings and the current board after each change (debounced),
  * so a refresh brings back the same table.
  */
-import { Actions } from '../model/appState.js?v=202612142200';
+import { Actions } from '../model/appState.js?v=202612170556';
 
 const PERSISTED = new Set([
   Actions.SETTINGS_CHANGED,

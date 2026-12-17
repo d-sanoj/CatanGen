@@ -1,13 +1,13 @@
 /**
  * Board actions: build, reshuffle parts, and flip number tokens.
  */
-import { MODES, RULE_BY_ID } from '../config/rules.js?v=202612142200';
-import { Actions } from '../model/appState.js?v=202612142200';
-import { isFixedLayout } from '../model/Settings.js?v=202612142200';
-import { KEEP, SHUFFLE_CODE, boardFromSeed, generateBoard } from '../services/generator.service.js?v=202612142200';
-import { starterBoard } from '../services/layout.service.js?v=202612142200';
-import { nextShuffleSeed, randomSeed } from '../services/rng.service.js?v=202612142200';
-import { listJoin } from '../utils/format.js?v=202612142200';
+import { MODES, RULE_BY_ID } from '../config/rules.js?v=202612170556';
+import { Actions } from '../model/appState.js?v=202612170556';
+import { isFixedLayout } from '../model/Settings.js?v=202612170556';
+import { KEEP, SHUFFLE_CODE, boardFromSeed, generateBoard } from '../services/generator.service.js?v=202612170556';
+import { starterBoard } from '../services/layout.service.js?v=202612170556';
+import { nextShuffleSeed, randomSeed } from '../services/rng.service.js?v=202612170556';
+import { listJoin } from '../utils/format.js?v=202612170556';
 
 const UNDO_MS = 7000;
 

@@ -2,7 +2,7 @@
  * Application state shape, actions and the reducer that applies them.
  * hidden: sorted cell indices whose number token is face down.
  */
-import { DEFAULT_SETTINGS } from './Settings.js?v=202612142200';
+import { DEFAULT_SETTINGS } from './Settings.js?v=202612170556';
 
 export const Actions = Object.freeze({
   SETTINGS_CHANGED: 'settings/changed',

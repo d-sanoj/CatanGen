@@ -2,8 +2,8 @@
  * An immutable board: one terrain and number per cell, one harbor type per harbor slot.
  * Arrays line up with HexGrid.cells and HexGrid.harborSlots for the board's spec.
  */
-import { BOARD_SPECS, DESERT, GENERIC_HARBOR, TERRAIN_INFO, PIPS, expandCounts } from '../config/constants.js?v=202612142200';
-import { HexGrid } from './HexGrid.js?v=202612142200';
+import { BOARD_SPECS, DESERT, GENERIC_HARBOR, TERRAIN_INFO, PIPS, expandCounts } from '../config/constants.js?v=202612170556';
+import { HexGrid } from './HexGrid.js?v=202612170556';
 
 const sortedKey = (values) => [...values].map(String).sort().join(',');
 
